@@ -467,6 +467,22 @@
   .rg-ok { color: var(--pm-ok) !important; } .rg-warn { color: #f5b955 !important; } .rg-bad { color: var(--pm-bad) !important; }
   .dd-passos { margin: 0; padding-left: 1.3em; display: grid; gap: 8px; font-size: 13.5px; line-height: 1.5; color: var(--pm-fg); text-align: justify; } .dd-passos b { color: var(--pm-accent); margin-right: 6px; }
   body.pm-printing .pm .gf-bar { display: none !important; }
+  .cmp-bars { display: grid; gap: 14px; margin-top: 6px; }
+  .cmp-g { display: grid; gap: 4px; }
+  .cmp-lab { display: flex; align-items: center; gap: 8px; font-weight: 650; font-size: 13px; }
+  .cmp-lab i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+  .cmp-row { display: grid; grid-template-columns: 40px 1fr minmax(110px, auto); align-items: center; gap: 10px; font-size: 12.5px; }
+  .cmp-ano { color: var(--pm-muted); font-variant-numeric: tabular-nums; }
+  .cmp-track { height: 14px; background: rgba(255,255,255,.05); border-radius: 4px; overflow: hidden; }
+  html.pm-claro .pm .cmp-track { background: rgba(15,23,42,.07); }
+  .cmp-bar { height: 100%; border-radius: 4px; min-width: 2px; }
+  .cmp-val { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .cmp-ol { margin: 8px 0 0; padding-left: 22px; display: grid; gap: 14px; }
+  .cmp-ol li strong { font-size: 14.5px; }
+  .cmp-ol li p { margin: 4px 0 0; line-height: 1.55; text-align: justify; color: var(--pm-muted); }
+  .cmp-ol li p.cmp-meta { color: var(--pm-fg); font-weight: 600; font-size: 13px; }
+  .cmp-matriz td:first-child { text-align: left; }
+  .pm .cmp-narrow { width: 100%; min-width: 0 !important; } .pm .cmp-narrow td:first-child, .pm .cmp-narrow th:first-child { white-space: normal; text-align: left; }
   .pm-concl { margin: 6px 0 0; font-size: 13.5px; font-weight: 650; color: var(--pm-fg); line-height: 1.45; text-align: justify; border-left: 3px solid var(--pm-accent2); padding-left: 10px; max-width: 95ch; }
   html.pm-claro .pm .pm-ans { background: linear-gradient(135deg, #eaf2fe, #ffffff 55%) !important; } html.pm-claro .pm .ans-kpi, html.pm-claro .pm .ans-selo { background: #ffffff; }
   html.pm-claro .pm .ans-selo.warn { color: #8a5300; } html.pm-claro .pm .ans-kpi.warn strong { color: #b06a00; } html.pm-claro .pm .ans-kpi.ok strong { color: #157347; }
@@ -620,6 +636,8 @@
   .eq-msg { border: 1px dashed var(--pm-line2); border-radius: 14px; padding: 18px 20px; color: var(--pm-muted); line-height: 1.55; font-size: 13.5px; display: grid; gap: 10px; }
   .eq-msg strong { color: #fff; }
   .eq-msg.bad { border-color: rgba(255,122,122,.45); }
+  .eq-msg.warn { border-color: rgba(242,169,59,.6); border-style: solid; }
+  .eq-msg.warn strong { color: var(--g-res, #f2a93b); }
   .eq-steps { margin: 0; padding-left: 1.2rem; display: grid; gap: 6px; }
   .eq-row-tools { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
   .eq-table td.wrap { white-space: normal; min-width: 14rem; }
@@ -758,7 +776,7 @@
         <dl>
           <dt>Dotação inicial (QDD)</dt><dd data-gtae="as-dot">—</dd>
           <dt>Saldo</dt><dd data-gtae="as-saldo">—</dd>
-          <dt>Escolas habilitadas</dt><dd data-gtae="as-hab">—</dd>
+          <dt>Habilitação das escolas</dt><dd data-gtae="as-hab">—</dd>
           <dt>Processos lançados</dt><dd data-gtae="as-proc">—</dd>
         </dl>
       </button>
@@ -827,6 +845,7 @@
       <div class="eq-row-tools">
         <span class="eq-status" data-gtae-status>Conectando à planilha…</span>
         <button type="button" class="pm-btn eq-btn-sm" data-gtae-refresh>Atualizar agora</button>
+        <button type="button" class="pm-btn eq-btn-sm pm-primary-btn" data-rel-completo="eq-gtae" data-rel-titulo="Relatório completo · GTAE 2026" data-rel-arquivo="Relatorio completo GTAE 2026">Relatório completo (PDF)</button>
       </div>
     </header>
     <section class="pm-ans" data-ans="gtae" hidden></section>
@@ -988,6 +1007,57 @@
       </article>
     </section>
 
+    <section class="pm-section" id="gtae-cmp">
+      <div class="pm-sechead"><h3>7 · 2025 × 2026 e melhorias para 2027</h3><span data-cmp="fonte">Controle GTAE 2025 × planilha GTAE 2026</span></div>
+      <p class="pm-sub" data-cmp="intro">Carregando a comparação…</p>
+      <div class="pm-kpis" data-cmp="kpis"></div>
+    </section>
+    <section class="pm-grid" data-cmp="grid" hidden>
+      <article class="pm-card pm-wide">
+        <h2>Habilitação lado a lado</h2>
+        <p class="pm-sub">Quantas escolas ficaram em cada situação no fim de cada ano. As porcentagens são sobre o total de escolas da relação de cada ano.</p>
+        <ul class="pm-legend"><li><i style="background:#8a96ad"></i>2025</li><li><i style="background:var(--g-real)"></i>2026</li></ul>
+        <div class="cmp-bars" data-cmp="hab"></div>
+        <p class="pm-concl" data-cmp="hab-tk"></p>
+      </article>
+      <article class="pm-card pm-wide">
+        <h2>De onde veio cada escola</h2>
+        <p class="pm-sub" data-cmp="trans-sub">Situação de 2025 (linhas) e de 2026 (colunas) da mesma escola.</p>
+        <div class="pm-tablebox"><table class="pm-table cmp-matriz" data-cmp="trans"></table></div>
+      </article>
+      <article class="pm-card pm-wide">
+        <h2>Escolas que estavam habilitadas em 2025 e ficaram sem habilitação em 2026</h2>
+        <p class="pm-sub" data-cmp="caiu-sub">—</p>
+        <div class="pm-tablebox"><table class="pm-table" data-cmp="caiu"></table></div>
+      </article>
+      <article class="pm-card pm-wide">
+        <h2>Processos por objeto</h2>
+        <p class="pm-sub">Número de processos e valor lançado na aba Dados de cada ano. Ordenado pelo valor de 2025.</p>
+        <div class="pm-tablebox"><table class="pm-table" data-cmp="obj"></table></div>
+        <p class="pm-concl" data-cmp="obj-tk"></p>
+      </article>
+      <article class="pm-card pm-wide">
+        <h2>Por município</h2>
+        <p class="pm-sub">Escolas habilitadas (com e sem ressalvas) e valor dos processos em cada ano.</p>
+        <div class="pm-tablebox"><table class="pm-table" data-cmp="mun"></table></div>
+      </article>
+      <article class="pm-card">
+        <h2>Documentos pendentes</h2>
+        <p class="pm-sub">Parte das escolas sem cada documento marcado na relação. * Coluna quase sem marcação em 2026.</p>
+        <div class="pm-tablebox"><table class="pm-table cmp-narrow" data-cmp="docs"></table></div>
+      </article>
+      <article class="pm-card">
+        <h2>Análises por analista</h2>
+        <p class="pm-sub">Escolas com analista indicado na relação de cada ano.</p>
+        <div class="pm-tablebox"><table class="pm-table cmp-narrow" data-cmp="an"></table></div>
+      </article>
+      <article class="pm-card pm-wide cmp-melhorias">
+        <h2>Melhorias sugeridas para 2027</h2>
+        <p class="pm-sub">Sugestões tiradas da comparação acima. Cada uma traz o número que a justifica e uma meta para acompanhar em 2027.</p>
+        <ol class="cmp-ol" data-cmp="melhorias"></ol>
+      </article>
+    </section>
+
     <p class="pm-note">Fonte: planilha "Controle GTAE-ADINS/SEED - 2026" (abas Rel_de_Escolas26, Dados e Res_Despesa), lida com a conta Google de quem abre o painel. O painel lê só as colunas de situação, documentos, processos e valores; CPF, RG, telefones, endereços dos presidentes e contas bancárias das UEx não são lidos. <a href="https://docs.google.com/spreadsheets/d/1LTX6yrrD6qXlq_yIORaJP8FwxkHtPvd2DLzAfPLxB3w/edit" target="_blank" rel="noopener" style="color:var(--pm-accent)">Abrir a planilha ↗</a></p>
     <aside class="eq-sobre" aria-label="Sobre estes dados">
       <h2>Sobre estes dados</h2>
@@ -1014,6 +1084,7 @@
       </div>
     </header>
     <div class="eq-msg bad" data-orc-msg hidden></div>
+    <div class="eq-msg warn" data-orc-aviso hidden></div>
     <div class="pm-seg" role="tablist" aria-label="Visão do orçamento" style="justify-self:start"><button type="button" data-orcview="live" aria-pressed="true">2026 ao vivo</button><button type="button" data-orcview="hist" aria-pressed="false">Linha do tempo 2023–2026</button><button type="button" data-orcview="transp" aria-pressed="false">Transporte escolar</button><button type="button" data-orcview="ude" aria-pressed="false">UDE</button><button type="button" data-orcview="pessoal" aria-pressed="false">Pessoal</button></div>
     <div class="pm-eq" id="orc-live">
       <section class="pm-ans" data-ans="orc" hidden></section>
@@ -2367,8 +2438,8 @@
 <script>
 // ---------- acesso: os dados publicados estão criptografados; só abrem com uma senha válida ----------
 (() => {
-  const AUTH = {"v":2,"iter":600000,"users":[{"h":"1955f86dec5e28a6746a66cfa884e66fb9733168a4fe3270abd4ba1fc0409d60","adm":true,"salt":"AA2P9Fi7pbx4raHH09xBnw==","iv":"3nJLC5gznrNSoIqu","wk":"QfUQ3UwxQ7XS/wuB4JLkXFnrjaaGApwo0nOobvWK8Mr2oNDjfNTJDu4CKaU25l+Z","id":{"iv":"Ahz+aQEY3ijP46or","ct":"dfkYSwp1ulAPgix1EH3guf1hps8qLHLeGTH2um79yPErZ30VJ4EiOx7oyo4h0Uc0fecD+fMTHvsI/PhPJP06Bu0="}},{"h":"e8361e8d63c0bc227cd281424f448ea0c31f6920b099ff2ef8dc6d19cd390b06","salt":"UIl9sk2dJAzmzPfzMl0qyA==","iv":"Cr6/lEQvZdQOrDUk","wk":"qv66KgywO4qbnDni3iL2QWoZsJKlawotIzO/zI2y4O2OtikOy76Pxxq5HAu5FZ1M","id":{"iv":"M7k0HcyjpdRf/M+N","ct":"ct6EsYwn635j8vXIT7eCYYOtNsXorcUqWScbkk9ZtQnIHBJ9Y03d7E9un1CKgnbG+LepawK/MBeF"}},{"h":"bd8c561493d5e527b73d7664a04b58e64530fed37a09792adc5b5ee5fa927706","salt":"T6x/dzghFhmvbPI8qDTf9g==","iv":"H6L3UCJIMSZqGTXY","wk":"reqprguX/BZzfyn7h0cxL0MqVZ9zSJUfnC4IVaLdlD+GZvysjw/MCV0VBOCVqDGI","id":{"iv":"EPIWsHKKE43Bja7j","ct":"iV8n5eqSMr9DtF7VOnXRn0qBGoBfik7uOFw0J0+JJoE+jI12gqbHe+raVJSUjHXMpOmK27/a8w=="}},{"h":"42d54bac2d0bf0851fff1dccfc93172f95b73adcd562cf14b64197b05371a8e8","salt":"eS+NFuBUyW1XmYrig8RVbg==","iv":"JsSvGM9sPBRU9YYk","wk":"FIzwy3LgM3A0rpP6uSEAXgYLKTszsuvlx/uLNOqm/z7utSTIDVsToHhy+UemeVlF","id":{"iv":"ywi63BpFfPSaEREn","ct":"59wHL/PhzngrLwgSyt/rHODkVMQM1heh5PBZWZDktmYg/PwSago0Gugz/55u7Auoii8Pn/XQTQ=="}},{"h":"83cc6c6deccb9fd65bd214ae48baf50790af1aaac1a9db64f07fa7028569ee97","salt":"z8EVhbC4teVJHfH7sgn+3Q==","iv":"DobJmBFJUtmp4v/b","wk":"Mskbwun+e77qucgHGqEvgDyGSNeOM2Fh44JNKZRWY5NjNYyasGMOUzG+KemvRRgk","id":{"iv":"N2WxERDzREulcCMb","ct":"EvkL9b2jrrd9AZBa2ruiaI4EdHeRMxDae5ef9Eu/fg9a+1SML9OFOxKc6/RvAfB75dyaJAw="}},{"h":"271d49ebb75e5a26a6d643e8d9666a3f620d3159347330ad6118f5d562a66d78","salt":"SLs3VUOQ7VLQYo+fEqHBhQ==","iv":"llOfUC+fq9fwFRaq","wk":"GRm7Lcc8Ify7IBAcyM/gAJEw2sCs3Pb75uM/icCf5pghYvj16xQtC9mK0w9jNi1k","id":{"iv":"01Gce509qhbi7fr3","ct":"zHAbxS6Fjo3zUoFSraOGQ2uwgYUv0p6D0N5OGEJKSVBjrfpa40u2XjUM2x5dU6YTmF14"}},{"h":"14e6866d457ff64d8612e07e2b4a556b64a186fcfa6d6d4408158dfe21bdc610","salt":"51gQ48cJxG5q1IpWSi/LfQ==","iv":"iVfzhYbc7acRjYXD","wk":"2zeSYMa4Wg6W+S+qqesK/8SU0fbewlMYmTcTbzHJdh/MCJc2m+mtvOmkZB8oU/LK","id":{"iv":"DUJZBBqsqJHjFo3c","ct":"dqKirHp0ig0dNipL651LoGggUZgBBadiS24orgC4unMe8aUv8cxSm8/+m8jO+IGgMztV0UJfSKP7Vwn00k6q"}}]};
-  const PROTECTED = new Set(['proem.csv', 'escolas.csv', 'snapshot.json', 'orc_hist.json', 'transporte.json', 'ude.json', 'presidentes.json', 'fnde.json', 'ude_func.json', 'pessoal.json', 'marco.json']);
+  const AUTH = {"v":2,"iter":600000,"users":[{"h":"1955f86dec5e28a6746a66cfa884e66fb9733168a4fe3270abd4ba1fc0409d60","adm":true,"salt":"AA2P9Fi7pbx4raHH09xBnw==","iv":"3nJLC5gznrNSoIqu","wk":"QfUQ3UwxQ7XS/wuB4JLkXFnrjaaGApwo0nOobvWK8Mr2oNDjfNTJDu4CKaU25l+Z","id":{"iv":"Ahz+aQEY3ijP46or","ct":"dfkYSwp1ulAPgix1EH3guf1hps8qLHLeGTH2um79yPErZ30VJ4EiOx7oyo4h0Uc0fecD+fMTHvsI/PhPJP06Bu0="}},{"h":"e8361e8d63c0bc227cd281424f448ea0c31f6920b099ff2ef8dc6d19cd390b06","salt":"UIl9sk2dJAzmzPfzMl0qyA==","iv":"Cr6/lEQvZdQOrDUk","wk":"qv66KgywO4qbnDni3iL2QWoZsJKlawotIzO/zI2y4O2OtikOy76Pxxq5HAu5FZ1M","id":{"iv":"M7k0HcyjpdRf/M+N","ct":"ct6EsYwn635j8vXIT7eCYYOtNsXorcUqWScbkk9ZtQnIHBJ9Y03d7E9un1CKgnbG+LepawK/MBeF"}},{"h":"bd8c561493d5e527b73d7664a04b58e64530fed37a09792adc5b5ee5fa927706","salt":"T6x/dzghFhmvbPI8qDTf9g==","iv":"H6L3UCJIMSZqGTXY","wk":"reqprguX/BZzfyn7h0cxL0MqVZ9zSJUfnC4IVaLdlD+GZvysjw/MCV0VBOCVqDGI","id":{"iv":"EPIWsHKKE43Bja7j","ct":"iV8n5eqSMr9DtF7VOnXRn0qBGoBfik7uOFw0J0+JJoE+jI12gqbHe+raVJSUjHXMpOmK27/a8w=="}},{"h":"42d54bac2d0bf0851fff1dccfc93172f95b73adcd562cf14b64197b05371a8e8","salt":"eS+NFuBUyW1XmYrig8RVbg==","iv":"JsSvGM9sPBRU9YYk","wk":"FIzwy3LgM3A0rpP6uSEAXgYLKTszsuvlx/uLNOqm/z7utSTIDVsToHhy+UemeVlF","id":{"iv":"ywi63BpFfPSaEREn","ct":"59wHL/PhzngrLwgSyt/rHODkVMQM1heh5PBZWZDktmYg/PwSago0Gugz/55u7Auoii8Pn/XQTQ=="}},{"h":"83cc6c6deccb9fd65bd214ae48baf50790af1aaac1a9db64f07fa7028569ee97","salt":"z8EVhbC4teVJHfH7sgn+3Q==","iv":"DobJmBFJUtmp4v/b","wk":"Mskbwun+e77qucgHGqEvgDyGSNeOM2Fh44JNKZRWY5NjNYyasGMOUzG+KemvRRgk","id":{"iv":"N2WxERDzREulcCMb","ct":"EvkL9b2jrrd9AZBa2ruiaI4EdHeRMxDae5ef9Eu/fg9a+1SML9OFOxKc6/RvAfB75dyaJAw="}},{"h":"271d49ebb75e5a26a6d643e8d9666a3f620d3159347330ad6118f5d562a66d78","salt":"SLs3VUOQ7VLQYo+fEqHBhQ==","iv":"llOfUC+fq9fwFRaq","wk":"GRm7Lcc8Ify7IBAcyM/gAJEw2sCs3Pb75uM/icCf5pghYvj16xQtC9mK0w9jNi1k","id":{"iv":"01Gce509qhbi7fr3","ct":"zHAbxS6Fjo3zUoFSraOGQ2uwgYUv0p6D0N5OGEJKSVBjrfpa40u2XjUM2x5dU6YTmF14"}},{"h":"14e6866d457ff64d8612e07e2b4a556b64a186fcfa6d6d4408158dfe21bdc610","salt":"51gQ48cJxG5q1IpWSi/LfQ==","iv":"iVfzhYbc7acRjYXD","wk":"2zeSYMa4Wg6W+S+qqesK/8SU0fbewlMYmTcTbzHJdh/MCJc2m+mtvOmkZB8oU/LK","id":{"iv":"DUJZBBqsqJHjFo3c","ct":"dqKirHp0ig0dNipL651LoGggUZgBBadiS24orgC4unMe8aUv8cxSm8/+m8jO+IGgMztV0UJfSKP7Vwn00k6q"}},{"h":"99fbc7262e8fa2420413a763783e8c25c53029119912162cb72fe8aba6be0faa","salt":"miNtNipqzaOrWMi8gXczdw==","iv":"4JBs/3Lyv6zEMtJK","wk":"oWVRIR9VhxIT9QzcDMm454BQ8npsPl8e+6/gpaWGlFNJPqEoHp8flv5ujijSwkYO","id":{"iv":"a+l+3pa4i2wATYGo","ct":"oihCK/6nciIRXW5vsg7gDCFDDfLM6TM4scFkomlUZp6cJ20y7LPICuvgZXX0t8M5zep8Ai/oh1lTRxBE6rx/jSSYGGAS4mq44BQJjc7u5GTXjEBQZb/0kbTr7rv4fwWqhTOzkCxCUUaoQPCZv/9YYCDHPn0l+wf+CjAmKBOlbE3n7cT3C3XZM+tHG0gvtEZPq+OkeJI09PTgc5y5/bQ="}},{"h":"a4d6123c62286cf660e813503ffa3f2ed1464f14fc7a18e8734c84279299a90c","salt":"hWdlXJqwqU5Bn/jW0Xv32Q==","iv":"KtSgIlJA0oxuxeD1","wk":"jq9iZjyZLwMsp69NNDotnagtRRcuZqpM+Zbcu4KhG+beqLNrF+92FYm6MZP8e2lb","id":{"iv":"HHXazahD6R9o3P6U","ct":"06wJrwDpSs55worFXdlXkB9hZAPZM8bJgDK0YgEPGz4vR1Z24U/qxWEthV+d0vvPLmo3hFtGzhlhw9hz0tralUXHF8JTjYmnMfv5hbHTuROZPXezShuHIoQIbRWV0vOcu/s1mkfEyVtcVgC12NAdLp5i+a7RKMQiR6sOBSGsmWOxjxzT2p3DsyevLoq28jfuZZ0bXIQeH+0l/QZvjXjTlbzytG5n"}}]};
+  const PROTECTED = new Set(['proem.csv', 'escolas.csv', 'snapshot.json', 'orc_hist.json', 'transporte.json', 'ude.json', 'presidentes.json', 'fnde.json', 'ude_func.json', 'pessoal.json', 'marco.json', 'gtae25.json']);
   const realFetch = window.fetch.bind(window);
   const files = {}; let unlock; const unlocked = new Promise((r) => { unlock = r; });
   const b64d = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
@@ -2394,7 +2465,7 @@
   const abreIds = async (raw) => {
     if (AUTH.v !== 2) return;
     const key = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
-    for (const x of AUTH.users) { if (x.u) continue; const o = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64d(x.id.iv) }, key, b64d(x.id.ct)))); x.u = o.u; x.nome = o.nome; }
+    for (const x of AUTH.users) { if (x.u) continue; const o = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64d(x.id.iv) }, key, b64d(x.id.ct)))); x.u = o.u; x.nome = o.nome; if (o.areas) x.areas = o.areas; }
   };
   const openWith = async (raw, user) => {
     await abreIds(raw);
@@ -2404,7 +2475,7 @@
     for (const [n, f] of Object.entries(bundle.files)) files[n] = await gunzip(new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64d(f.iv) }, key, b64d(f.ct))));
     document.querySelectorAll('[data-pm-user]').forEach((el) => { el.textContent = user.nome; });
     document.querySelectorAll('[data-pm-userbox]').forEach((el) => { el.hidden = false; });
-    window.PM_SESSION = { u: user.u, nome: user.nome, adm: !!user.adm, raw, auth: AUTH, dados: user.adm ? files : undefined };
+    window.PM_SESSION = { u: user.u, nome: user.nome, adm: !!user.adm, areas: user.adm ? null : user.areas || null, raw, auth: AUTH, dados: user.adm ? files : undefined };
     document.querySelectorAll('[data-pm-admin]').forEach((el) => { el.hidden = !user.adm; });
     gate.hidden = true; lockPage(false); unlock();
     window.dispatchEvent(new CustomEvent('pm:login'));
@@ -4068,6 +4139,7 @@
   const showEq = (id, link) => {
     if (!EQS.includes(id)) return;
     if (id === 'admin' && !(window.PM_SESSION && window.PM_SESSION.adm)) id = 'assessor';
+    const AR = window.PM_SESSION && window.PM_SESSION.areas; if (AR && AR.eq && !AR.eq.includes(id)) id = AR.eq[0];
     EQS.forEach((e) => { const el = document.getElementById('eq-' + e); if (el) el.hidden = e !== id; });
     document.querySelectorAll('.eq-btn').forEach((b) => { if (b.dataset.eq === id) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
     // no celular o menu rola de lado: traz o botão da área aberta para a parte visível
@@ -4081,6 +4153,8 @@
   document.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => { showEq(b.dataset.go, true); window.scrollTo({ top: 0 }); }));
   const route = () => { const h = location.hash.slice(1); if (EQS.includes(h)) showEq(h); else if (PROEM_TABS.includes(h)) showEq('proem'); else showEq('assessor'); };
   window.addEventListener('hashchange', route);
+  // perfil com áreas limitadas: esconde o resto do menu e abre a primeira área liberada
+  window.addEventListener('pm:login', () => { const AR = window.PM_SESSION && window.PM_SESSION.areas; if (!AR || !AR.eq) return; document.querySelectorAll('.eq-btn[data-eq]').forEach((b) => { if (!AR.eq.includes(b.dataset.eq)) b.hidden = true; }); document.querySelectorAll('[data-go]').forEach((b) => { if (!AR.eq.includes(b.dataset.go)) b.hidden = true; }); route(); });
 
   // ---------- Visão do Assessor: números do PROEM ----------
   const byAno = () => { const r = H.all(); if (!r) return null; const m = new Map(); r.forEach((x) => m.set(x.ano, (m.get(x.ano) || 0) + x.total)); const anos = [...m.keys()].sort(); return { r, anos, vals: anos.map((a) => m.get(a)) }; };
@@ -4234,7 +4308,7 @@
     txt('as-exec', P && P.tot ? H.pct.format(P.tot.dot ? P.tot.desp / P.tot.dot : 0) + ' executado' : '—');
     txt('as-dot', P && P.tot ? H.brl.format(P.tot.dot) : '—');
     txt('as-saldo', P && P.tot ? H.brl.format(P.tot.saldo) : '—');
-    txt('as-hab', E ? H.num.format(E.filter(habOk).length) + ' de ' + H.num.format(E.length) : '—');
+    txt('as-hab', E ? (() => { const r = E.filter((x) => PAR(x.parecer)[0] === 'Habilitada c/ ressalvas').length, h = E.filter((x) => PAR(x.parecer)[0] === 'Habilitada').length; return H.num.format(h) + ' habilitada' + (h === 1 ? '' : 's') + ' e ' + H.num.format(r) + ' com ressalvas, de ' + H.num.format(E.length); })() : '—');
     txt('as-proc', D ? H.num.format(D.length) + ' · ' + H.short(D.reduce((a, x) => a + x.valor, 0)) : '—');
     $('as-alerts').forEach((ul) => {
       ul.replaceChildren();
@@ -4434,10 +4508,10 @@
     // mapa da habilitação por município (componentes comuns PMV)
     each('c-mapmun', (el) => {
       if (!E || !window.PMV) return;
-      const MET = [{ k: 'p', label: '% de escolas habilitadas', curto: '% habilitadas', fmt: (v) => H.pct0.format(v) }, { k: 'h', label: 'Escolas habilitadas', curto: 'Habilitadas', fmt: (v) => H.num.format(v), sqrt: true }, { k: 'nap', label: 'Não apresentaram', curto: 'Não apresentaram', fmt: (v) => H.num.format(v), sqrt: true }, { k: 'pn', label: '% que não apresentou', curto: '% não apresentou', fmt: (v) => H.pct0.format(v) }];
+      const MET = [{ k: 'p', label: '% de escolas habilitadas', curto: '% habilitadas', fmt: (v) => H.pct0.format(v) }, { k: 'h', label: 'Escolas habilitadas', curto: 'Habilitadas', fmt: (v) => H.num.format(v), sqrt: true }, { k: 'res', label: 'Habilitadas com ressalvas', curto: 'Com ressalvas', fmt: (v) => H.num.format(v), sqrt: true }, { k: 'nap', label: 'Não apresentaram', curto: 'Não apresentaram', fmt: (v) => H.num.format(v), sqrt: true }, { k: 'pn', label: '% que não apresentou', curto: '% não apresentou', fmt: (v) => H.pct0.format(v) }];
       const k = G.mapMet || 'p', M = new Map();
       munStats().forEach((o) => { const m = PMV.mun(o.mun); if (!m) return; const x = M.get(m) || { mun: m, n: 0, h: 0, c: {} }; x.n += o.n; x.h += o.h; Object.entries(o.c).forEach(([c, v]) => { x.c[c] = (x.c[c] || 0) + v; }); M.set(m, x); });
-      M.forEach((x) => { x.p = x.h / x.n; x.nap = x.c['Não apresentou'] || 0; x.pn = x.nap / x.n; });
+      M.forEach((x) => { x.p = x.h / x.n; x.res = x.c['Habilitada c/ ressalvas'] || 0; x.nap = x.c['Não apresentou'] || 0; x.pn = x.nap / x.n; });
       const sb = document.querySelector('[data-pmv="gtae-seg"]'); if (sb) PMV.seg(sb, MET, k, (v) => { G.mapMet = v; renderG(); });
       const orig = new Map(); (EALL || []).forEach((x) => { const m = PMV.mun(x.mun); if (m) orig.set(m, x.mun); });
       PMV.mapa(el, { data: M, met: MET.find((m) => m.k === k), rank: document.querySelector('[data-pmv="gtae-rank"]'), maxH: 480, sel: G.mun ? PMV.mun(G.mun) : null, onClick: (m) => setMunG(orig.get(m) || m),
@@ -4633,7 +4707,24 @@
     O.raw[k] = v; O.err[k] = null; O.at[k] = res.cache && res.cache.storedAt ? res.cache.storedAt : Date.now();
     if (k === 'prop') O.prop = parseProp(v); else if (k === 'pes') O.pes = parsePes(v); else if (k === 'cont') O.cont = parseCont(v); else if (k === 'locA' || k === 'locG') { if (O.raw.locA && O.raw.locG) O.loc = parseLoc(); } else O.dados = parseDados();
   };
+  // aviso: fonte da PROPOSTA com previsto e sem realizado, enquanto a aba PES_26_1 tem valores pagos na mesma fonte
+  const avisoPes = () => {
+    const box = document.querySelectorAll('[data-orc-aviso]'); if (!box.length) return;
+    const R = O.raw.prop || [], P = O.pes;
+    const row = R.find((r) => /^1\.?$/.test(s(r[0])) && /PESSOAL/i.test(s(r[1])));
+    const FON = [['540 (FUNDEB)', '540', 2, 3], ['500', '500', 8, 9], ['550', '550', 11, 12], ['543', '543', 5, 6]];
+    const falta = row && P ? FON.map(([n, f, a, b]) => ({ n, prev: num(row[a]), real: num(row[b]), pago: P.linhas.filter((l) => l.fonte === f).reduce((t, l) => t + l.acum, 0) })).filter((x) => x.prev > 0 && x.real === 0 && x.pago > 0) : [];
+    box.forEach((el) => {
+      el.hidden = !falta.length; el.replaceChildren();
+      if (!falta.length) return;
+      const st = document.createElement('strong'); st.textContent = 'Atenção: dado em branco na planilha';
+      const p = document.createElement('span');
+      p.textContent = falta.map((x) => 'Na aba PROPOSTA, "Pessoal e Encargos" na fonte ' + x.n + ' tem previsto de ' + H.brl.format(x.prev) + ', mas o realizado está em branco. A aba PES_26_1 mostra ' + H.brl.format(x.pago) + ' já pagos nessa fonte.').join(' ') + ' Por isso o realizado e o percentual de execução do painel ficam menores que o real até a planilha ser corrigida.';
+      el.append(st, p);
+    });
+  };
   const status = () => {
+    avisoPes();
     if (O.snap) { document.querySelectorAll('[data-orc-status]').forEach((el) => { el.textContent = 'Orçamento: dados de ' + O.snap + ' (cópia gravada no painel)'; }); document.querySelectorAll('[data-orc-pill]').forEach((el) => { el.textContent = 'dados de ' + O.snap; el.className = 'eq-pill warn'; }); document.querySelectorAll('[data-orc-dot]').forEach((el) => { el.className = 'eq-dot'; }); document.querySelectorAll('[data-orc-msg]').forEach((b) => { b.hidden = true; }); return; }
     const got = ['prop', 'pes', 'dados'].filter((k) => O[k]).length, hasErr = Object.values(O.err).some(Boolean), at = Math.max(0, ...Object.values(O.at));
     const t = O.err.all ? 'Leitura ao vivo indisponível nesta visualização' : got ? (hasErr ? 'Parte dos dados não carregou' : 'Ao vivo') + (at ? ' · atualizado às ' + new Date(at).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : '') : hasErr ? 'Sem conexão com a planilha' : 'Conectando à planilha…';
@@ -6657,6 +6748,290 @@ window.PS_GEO = [{"n":"Amap\u00e1","c":"1600105","p":[[[[-49.901,1.24],[-49.988,
 })();
 </script>
 <script>
+// ---------- GTAE › 7 · Comparação 2025 × 2026 e melhorias para 2027 ----------
+(() => {
+  const $ = (k) => document.querySelector('[data-cmp="' + k + '"]');
+  const SITS = ['Habilitada', 'Habilitada c/ ressalvas', 'Não habilitada', 'Não apresentou', 'Em análise'];
+  const COR = { 'Habilitada': '#3ccf91', 'Habilitada c/ ressalvas': '#f2a93b', 'Não habilitada': '#ff7a7a', 'Não apresentou': '#5d6f8f', 'Em análise': '#8a96ad' };
+  const nf = (v) => Math.round(v).toLocaleString('pt-BR');
+  const pc = (v) => (v * 100).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + '%';
+  const brl = (v) => 'R$ ' + v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const curto = (v) => (Math.abs(v) >= 1e6 ? 'R$ ' + (v / 1e6).toLocaleString('pt-BR', { maximumFractionDigits: 2 }) + ' mi' : Math.abs(v) >= 1e3 ? 'R$ ' + (v / 1e3).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' mil' : brl(v));
+  const vari = (a, b) => (a ? (b / a - 1 >= 0 ? '+' : '') + pc(b / a - 1) : b ? 'novo' : '—');
+  const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+  const nome = (t) => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/[^A-Z0-9 ]/g, ' ')
+    .replace(/\b(ESC|EST|ESCOLA|ESTADUAL|IND|INDIGENA|E E|EE|PROF|PROFA|PROFESSOR|PROFESSORA|DE|DA|DO|DOS|DAS|E|O|A)\b/g, ' ').replace(/\s+/g, '');
+  const bigr = (s) => { const m = new Map(); for (let i = 0; i < s.length - 1; i++) { const b = s.slice(i, i + 2); m.set(b, (m.get(b) || 0) + 1); } return m; };
+  const dice = (a, b) => { if (a === b) return 1; if (a.length < 2 || b.length < 2) return 0; const A = bigr(a), B = bigr(b); let i = 0; A.forEach((n, k) => { i += Math.min(n, B.get(k) || 0); }); return 2 * i / (a.length + b.length - 2); };
+  const muni = (m) => (window.PMV && window.PMV.mun(m)) || String(m || '').trim();
+  const objK = (o) => String(o || 'Sem objeto').trim().replace(/\.$/, '').toUpperCase();
+  const titulo = (s) => s.toLowerCase().replace(/(^|\s|\/|\()(\S)/g, (m, a, b) => a + b.toUpperCase()).replace(/\b(De|Do|Da|Dos|Das|E|Em|Para|Com|A|O)\b/g, (w) => w.toLowerCase()).replace(/\bEtp\b/, 'ETP').replace(/\bAee\b/, 'AEE').replace(/\bEnem\b/, 'ENEM');
+
+  let D25 = null, carregando = null, feito = '';
+  const carrega = () => carregando || (carregando = fetch('gtae25.json').then((r) => (r.ok ? r.json() : null)).catch(() => null).then((d) => { D25 = d; }));
+
+  // casa cada escola de 2026 com a de 2025: nome igual, CNPJ único ou nome parecido (mesmo CNPJ primeiro)
+  const casar = (E26, E25) => {
+    const porNome = new Map(), porCnpj = new Map();
+    E25.forEach((e) => { e.k = nome(e.escola); porNome.set(e.k, e); if (!porCnpj.has(e.cnpj)) porCnpj.set(e.cnpj, []); porCnpj.get(e.cnpj).push(e); });
+    const usados = new Set();
+    return E26.map((x) => {
+      const k = nome(x.escola); let m = porNome.get(k);
+      if (!m) { const c = porCnpj.get(x.cnpj) || []; if (c.length === 1) m = c[0]; else { const pool = c.length ? c : E25; let best = null, bs = 0.8; pool.forEach((e) => { const s = dice(k, e.k); if (s > bs) { bs = s; best = e; } }); m = best; } }
+      if (m) usados.add(m); return { x, m };
+    });
+  };
+
+  const tabela = (tbl, cab, linhas, nums, tot) => {
+    tbl.replaceChildren(); const th = el('thead'), tr = el('tr');
+    cab.forEach((c, i) => { const t = el('th', nums.includes(i) ? 'n' : null, c); tr.append(t); }); th.append(tr); tbl.append(th);
+    const tb = el('tbody');
+    linhas.forEach((l, j) => { const r = el('tr'); if (tot && j === linhas.length - 1) r.style.fontWeight = '700'; l.forEach((v, i) => { const td = el('td', nums.includes(i) ? 'n' : null); if (v && typeof v === 'object' && v.t != null) { td.textContent = v.t; if (v.c) td.style.color = v.c; if (v.w) td.style.fontWeight = '700'; } else td.textContent = v == null ? '—' : v; r.append(td); }); tb.append(r); });
+    tbl.append(tb);
+  };
+  const corVar = (a, b, bom) => (a === b ? null : (b > a) === bom ? 'var(--pm-ok)' : 'var(--pm-bad)');
+
+  const render = () => {
+    const P = window.PM_GTAE, G = P && P.G;
+    if (!D25 || !G || !G.esc || !G.esc.length) { if (D25 === null && carregando) { const i = $('intro'); if (i && !G) i.textContent = 'Aguardando os dados do GTAE 2026…'; } return; }
+    const chave = G.esc.length + '|' + (G.dados || []).length + '|' + (G.snap || '');
+    if (chave === feito) return; feito = chave;
+    const E26 = G.esc.map((x) => ({ ...x, sit: P.PAR(x.parecer)[0] })), E25 = D25.esc;
+    const P26 = G.dados || [], P25 = D25.proc;
+    const hab = (s) => s === 'Habilitada' || s === 'Habilitada c/ ressalvas';
+    const cnt = (L, s) => L.filter((e) => e.sit === s).length;
+    const n25 = E25.length, n26 = E26.length;
+    const h25 = E25.filter((e) => hab(e.sit)).length, h26 = E26.filter((e) => hab(e.sit)).length;
+    const r25 = cnt(E25, 'Habilitada c/ ressalvas'), r26 = cnt(E26, 'Habilitada c/ ressalvas');
+    const na25 = cnt(E25, 'Não apresentou'), na26 = cnt(E26, 'Não apresentou');
+    const v25 = P25.reduce((s, p) => s + p.valor, 0), v26 = P26.reduce((s, p) => s + p.valor, 0);
+
+    $('fonte').textContent = 'Controle GTAE 2025 (arquivo de 03/12/2026) × planilha GTAE 2026' + (G.snap ? ' (dados de ' + G.snap + ')' : ' (ao vivo)');
+    $('intro').textContent = 'Compara o fechamento do controle de 2025 com a situação atual de 2026: habilitação das escolas, processos lançados, documentos e analistas. No fim, as melhorias sugeridas para 2027.';
+    $('grid').hidden = false;
+
+    // KPIs
+    const kp = $('kpis'); kp.replaceChildren();
+    [['Escolas na relação', n25, n26, false, nf], ['Habilitadas (com e sem ressalvas)', h25, h26, true, nf], ['Habilitadas sem ressalvas', cnt(E25, 'Habilitada'), cnt(E26, 'Habilitada'), true, nf], ['Habilitadas c/ ressalvas', r25, r26, false, nf], ['Não apresentaram', na25, na26, false, nf], ['Processos lançados', P25.length, P26.length, true, nf], ['Valor dos processos', v25, v26, true, curto]].forEach(([l, a, b, bom, f]) => {
+      const k = el('div', 'pm-kpi'); k.append(el('span', null, l)); const st = el('strong', null, f(a) + ' → ' + f(b)); k.append(st);
+      const sm = el('small', null, '2025 → 2026 · ' + vari(a, b)); const c = corVar(a, b, bom); if (c && l !== 'Escolas na relação') sm.style.color = c; k.append(sm); kp.append(k);
+    });
+
+    // Habilitação lado a lado
+    const hb = $('hab'); hb.replaceChildren();
+    const mx = Math.max(...SITS.map((s) => Math.max(cnt(E25, s), cnt(E26, s))), 1);
+    SITS.filter((s) => cnt(E25, s) || cnt(E26, s)).forEach((s) => {
+      const g = el('div', 'cmp-g'); const lab = el('div', 'cmp-lab'); const i = el('i'); i.style.background = COR[s]; lab.append(i, el('span', null, s)); g.append(lab);
+      [[2025, cnt(E25, s), n25, '#8a96ad'], [2026, cnt(E26, s), n26, 'var(--g-real)']].forEach(([a, v, n, c]) => {
+        const row = el('div', 'cmp-row'); row.append(el('span', 'cmp-ano', String(a)));
+        const tr = el('div', 'cmp-track'), b = el('div', 'cmp-bar'); b.style.width = (v / mx * 100) + '%'; b.style.background = c; tr.append(b); row.append(tr);
+        row.append(el('span', 'cmp-val', nf(v) + ' · ' + pc(v / (n || 1)))); g.append(row);
+      });
+      hb.append(g);
+    });
+    $('hab-tk').textContent = 'A habilitação total ficou parecida (' + pc(h25 / n25) + ' em 2025 e ' + pc(h26 / n26) + ' em 2026), mas mudou de qualidade: as ressalvas passaram de ' + nf(r25) + ' para ' + nf(r26) + ' escolas, e as habilitadas sem ressalvas caíram de ' + nf(cnt(E25, 'Habilitada')) + ' para ' + nf(cnt(E26, 'Habilitada')) + '.';
+
+    // Transições
+    const C = casar(E26, E25), sem25 = C.filter((c) => !c.m).length;
+    const cols = SITS.filter((s) => cnt(E26, s)), rows = SITS.filter((s) => cnt(E25, s));
+    const M = rows.map((r) => cols.map((c) => C.filter((x) => x.m && x.m.sit === r && x.x.sit === c).length));
+    const lin = rows.map((r, i) => [{ t: r, c: COR[r], w: 1 }, ...M[i].map((v) => (v ? nf(v) : '·')), nf(M[i].reduce((a, b) => a + b, 0))]);
+    lin.push([{ t: 'Total', w: 1 }, ...cols.map((c, j) => nf(M.reduce((s, r) => s + r[j], 0))), nf(M.flat().reduce((a, b) => a + b, 0))]);
+    tabela($('trans'), ['2025 (linhas) / 2026 (colunas)', ...cols, 'Total'], lin, cols.map((_, i) => i + 1).concat([cols.length + 1]), true);
+    $('trans-sub').textContent = 'Situação de 2025 (linhas) e de 2026 (colunas) da mesma escola. ' + nf(C.length - sem25) + ' das ' + nf(n26) + ' escolas de 2026 foram encontradas na relação de 2025 (pelo nome ou pelo CNPJ da UEx)' + (sem25 ? '; ' + nf(sem25) + ' não foram encontradas e ficam fora desta tabela.' : '.');
+
+    // Escolas que caíram
+    const caiu = C.filter((c) => c.m && hab(c.m.sit) && !hab(c.x.sit)).sort((a, b) => a.x.mun.localeCompare(b.x.mun, 'pt') || a.x.escola.localeCompare(b.x.escola, 'pt'));
+    $('caiu-sub').textContent = nf(caiu.length) + (caiu.length === 1 ? ' escola' : ' escolas') + '. São as primeiras a procurar em 2027: a UEx já conseguiu se habilitar antes.';
+    tabela($('caiu'), ['Nº', 'Escola', 'Município', 'Situação em 2025', 'Situação em 2026', 'Analista 2026'], caiu.map((c, i) => [i + 1, c.x.escola, muni(c.x.mun), { t: c.m.sit, c: COR[c.m.sit] }, { t: c.x.sit, c: COR[c.x.sit] }, c.x.analista]), [0]);
+
+    // Objetos
+    const O = new Map(); const addO = (k, ano, v) => { if (!O.has(k)) O.set(k, { k, n25: 0, v25: 0, n26: 0, v26: 0 }); const o = O.get(k); o['n' + ano]++; o['v' + ano] += v; };
+    P25.forEach((p) => addO(objK(p.objeto), 25, p.valor)); P26.forEach((p) => addO(objK(p.objeto), 26, p.valor));
+    const OL = [...O.values()].sort((a, b) => b.v25 - a.v25 || b.v26 - a.v26);
+    const linO = OL.map((o) => [titulo(o.k), nf(o.n25), brl(o.v25), nf(o.n26), brl(o.v26), { t: vari(o.v25, o.v26), c: corVar(o.v25, o.v26, true) }]);
+    linO.push([{ t: 'Total', w: 1 }, nf(P25.length), brl(v25), nf(P26.length), brl(v26), vari(v25, v26)]);
+    tabela($('obj'), ['Objeto', 'Processos 2025', 'Valor 2025', 'Processos 2026', 'Valor 2026', 'Variação do valor'], linO, [1, 2, 3, 4, 5], true);
+    const sumiu = OL.filter((o) => o.v25 && !o.n26), novo = OL.filter((o) => !o.n25 && o.n26), cresceu = OL.filter((o) => o.v25 && o.v26 > o.v25).sort((a, b) => (b.v26 - b.v25) - (a.v26 - a.v25));
+    $('obj-tk').textContent = nf(sumiu.length) + ' objetos de 2025 não tiveram nenhum processo em 2026, somando ' + curto(sumiu.reduce((s, o) => s + o.v25, 0)) + ' em 2025' + (sumiu.length ? ' (os maiores: ' + sumiu.slice(0, 3).map((o) => titulo(o.k)).join(', ') + ')' : '') + '.' + (cresceu[0] ? ' O que mais cresceu foi ' + titulo(cresceu[0].k) + ' (' + curto(cresceu[0].v25) + ' para ' + curto(cresceu[0].v26) + ').' : '') + (novo.length ? ' Objetos novos em 2026: ' + novo.map((o) => titulo(o.k)).join(', ') + '.' : '');
+
+    // Municípios
+    const MU = new Map(); const gm = (m) => { const k = muni(m); if (!MU.has(k)) MU.set(k, { m: k, e25: 0, h25: 0, e26: 0, h26: 0, v25: 0, v26: 0 }); return MU.get(k); };
+    E25.forEach((e) => { const o = gm(e.mun); o.e25++; if (hab(e.sit)) o.h25++; }); E26.forEach((e) => { const o = gm(e.mun); o.e26++; if (hab(e.sit)) o.h26++; });
+    P25.forEach((p) => { gm(p.mun).v25 += p.valor; }); P26.forEach((p) => { gm(p.mun).v26 += p.valor; });
+    const ML = [...MU.values()].filter((o) => o.m && (o.e25 || o.e26)).sort((a, b) => b.e26 - a.e26);
+    tabela($('mun'), ['Município', 'Escolas 2025', 'Habilitadas 2025', 'Escolas 2026', 'Habilitadas 2026', 'Variação (pontos)', 'Processos 2025', 'Processos 2026'],
+      ML.map((o) => { const a = o.h25 / (o.e25 || 1), b = o.h26 / (o.e26 || 1), d = Math.round((b - a) * 100); return [o.m, nf(o.e25), nf(o.h25) + ' (' + pc(a) + ')', nf(o.e26), nf(o.h26) + ' (' + pc(b) + ')', { t: (d > 0 ? '+' : '') + d, c: d ? (d > 0 ? 'var(--pm-ok)' : 'var(--pm-bad)') : null }, curto(o.v25), curto(o.v26)]; }), [1, 2, 3, 4, 5, 6, 7]);
+
+    // Documentos
+    const DOCS = P.DOCS || [];
+    const usa = DOCS.map((d, i) => E26.filter((e) => !e.docs[i]).length / (n26 || 1) < 0.95);
+    tabela($('docs'), ['Documento', '2025', '2026'], DOCS.map((d, i) => { const a = E25.filter((e) => !e.docs[i]).length / (n25 || 1), b = E26.filter((e) => !e.docs[i]).length / (n26 || 1); return [d + (usa[i] ? '' : ' *'), pc(a), { t: pc(b), c: usa[i] ? corVar(a, b, false) : null }]; }), [1, 2]);
+
+    // Analistas
+    const AN = new Map(); const ga = (a) => { if (!AN.has(a)) AN.set(a, { a, n25: 0, n26: 0 }); return AN.get(a); };
+    E25.forEach((e) => { ga(/pendente/i.test(e.analista) ? 'Sem analista' : e.analista).n25++; }); E26.forEach((e) => { ga(e.analista).n26++; });
+    const AL = [...AN.values()].sort((a, b) => (a.a === 'Sem analista') - (b.a === 'Sem analista') || b.n26 - a.n26 || b.n25 - a.n25);
+    tabela($('an'), ['Analista', '2025', '2026'], AL.map((o) => [o.a, nf(o.n25), nf(o.n26)]), [1, 2]);
+
+    // Melhorias para 2027
+    const reinc = C.filter((c) => c.m && c.m.sit === 'Não apresentou' && c.x.sit === 'Não apresentou').length;
+    const semAn26 = E26.filter((e) => e.analista === 'Sem analista').length;
+    const top = AL.filter((o) => o.a !== 'Sem analista').sort((a, b) => b.n26 - a.n26)[0], anl = E26.length - semAn26;
+    const docTop = DOCS.map((d, i) => [d, E26.filter((e) => !e.docs[i]).length]).filter((x, i) => usa[i]).sort((a, b) => b[1] - a[1]).slice(0, 2);
+    const naoUsa = DOCS.filter((d, i) => !usa[i]);
+    const datas25 = new Set((D25.datas || [])).size;
+    const ML2 = ML.filter((o) => o.e26 >= 5).map((o) => ({ ...o, d: o.h26 / o.e26 - o.h25 / (o.e25 || 1) })).sort((a, b) => a.d - b.d).slice(0, 3);
+    const M27 = [
+      ['Registrar o motivo de cada ressalva e dar prazo para corrigir', 'As escolas habilitadas com ressalvas passaram de ' + nf(r25) + ' (' + pc(r25 / n25) + ') em 2025 para ' + nf(r26) + ' (' + pc(r26 / n26) + ') em 2026. Hoje a planilha não diz qual é a ressalva. Uma coluna "Motivo da ressalva" (lista fixa: documento vencido, ata sem registro, mandato vencido etc.) e outra com o prazo para a escola corrigir mostram o que cobrar de cada uma.', 'Meta 2027: menos de 20% das escolas com ressalva e todas com motivo e prazo preenchidos.'],
+      ['Busca ativa das escolas que não apresentaram', nf(na26) + ' escolas não apresentaram documentos em 2026 (' + pc(na26 / n26) + '). ' + nf(reinc) + ' delas também não apresentaram em 2025, e ' + nf(caiu.length) + ' estavam habilitadas em 2025 e ficaram sem habilitação em 2026 (lista acima). Começar 2027 ligando para essas escolas e marcando data de entrega evita que fiquem mais um ano sem receber.', 'Meta 2027: reduzir as que não apresentaram para menos de 15%.'],
+      ['Dividir as escolas entre os analistas no começo do ano', semAn26 ? nf(semAn26) + ' escolas da relação de 2026 estão sem analista' + (top ? ', e ' + top.a + ' ficou com ' + nf(top.n26) + ' das ' + nf(anl) + ' escolas com analista (' + pc(top.n26 / (anl || 1)) + ')' : '') + '. Em 2025, ' + (AL.filter((o) => o.a !== 'Sem analista').sort((a, b) => b.n25 - a.n25)[0] || { a: '—' }).a + ' analisou quase todas sozinho. Uma carteira por município, definida em janeiro, equilibra o trabalho e deixa claro quem responde por cada escola.' : 'Todas as escolas de 2026 têm analista. Manter a carteira por município definida em janeiro.', 'Meta 2027: nenhuma escola sem analista e nenhum analista com mais de 35% das escolas.'],
+      ['Atacar primeiro os documentos que mais faltam', 'Os documentos que mais faltam em 2026 são ' + docTop.map(([d, n]) => d.charAt(0).toLowerCase() + d.slice(1) + ' (' + nf(n) + ' escolas)').join(' e ') + '.' + (naoUsa.length ? ' A coluna "' + naoUsa.join('", "') + '" quase não é marcada em 2026: ou a equipe volta a preenchê-la, ou ela sai da planilha de 2027.' : '') + ' Um modelo pronto de cada documento, enviado às UEx junto com o cronograma, reduz as devoluções.', 'Meta 2027: nenhum documento faltando em mais de 25% das escolas.'],
+      ['Planejar os objetos do ano e acompanhar o ritmo', 'Em 2025 foram ' + nf(P25.length) + ' processos (' + curto(v25) + '); em 2026, até agora, ' + nf(P26.length) + ' (' + curto(v26) + '), ' + vari(v25, v26) + ' em valor. ' + nf(sumiu.length) + ' objetos de 2025 não tiveram processo em 2026' + (sumiu.length ? ', entre eles ' + sumiu.slice(0, 3).map((o) => titulo(o.k).toLowerCase()).join(', ') : '') + '. Definir no cronograma de 2027 quais objetos voltam, com valor e mês previstos, permite comparar o lançado com o planejado mês a mês.', 'Meta 2027: cronograma de objetos aprovado até fevereiro e acompanhamento mensal no painel.'],
+      ['Melhorar o registro na planilha', 'Na planilha de 2025, todos os ' + nf(P25.length) + ' processos estão com a mesma data (18/09/2025), o que impede saber quando cada um foi lançado; em 2026 a data já vem do lançamento. Também vale padronizar o nome dos municípios (em 2026 aparecem abreviados, como "L. DO JARI") e o código do programa em todas as linhas.', 'Meta 2027: todas as linhas com data real, município por extenso e código do programa.'],
+    ];
+    if (ML2.length && ML2[0].d < 0) M27.splice(2, 0, ['Apoio aos municípios que mais perderam habilitação', 'Os municípios com maior queda na parte de escolas habilitadas foram ' + ML2.filter((o) => o.d < 0).map((o) => o.m + ' (' + pc(o.h25 / (o.e25 || 1)) + ' para ' + pc(o.h26 / o.e26) + ')').join(', ') + '. Uma visita ou reunião com as UEx desses municípios no primeiro trimestre ajuda a destravar a documentação.', 'Meta 2027: nenhum município com menos de 50% das escolas habilitadas.']);
+    const ol = $('melhorias'); ol.replaceChildren();
+    M27.forEach(([t, x, m]) => { const li = el('li'); li.append(el('strong', null, t), el('p', null, x), el('p', 'cmp-meta', m)); ol.append(li); });
+  };
+
+  const tenta = () => { const s = document.getElementById('eq-gtae'); if (!s || s.hidden) return; carrega().then(render); };
+  const s = document.getElementById('eq-gtae'); if (s) new MutationObserver(tenta).observe(s, { attributes: true, attributeFilter: ['hidden'] });
+  window.addEventListener('pm:login', () => { feito = ''; setTimeout(tenta, 500); });
+  setInterval(() => { if (!feito || (window.PM_GTAE && window.PM_GTAE.G && window.PM_GTAE.G.esc && feito.split('|')[0] !== String(window.PM_GTAE.G.esc.length))) tenta(); }, 2000);
+})();
+</script>
+<script>
+// ---------- Relatório completo de uma área (lê a tela inteira: textos, números, todas as linhas das tabelas e os gráficos) ----------
+(() => {
+  const ASSIN = 'Desenvolvido por Lindanor Vilhena · Estudante de Sistemas de Informação – UNINTER';
+  const loadJs = (src) => new Promise((ok, bad) => { if (document.querySelector('script[src="' + src + '"]')) return ok(); const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = bad; document.head.append(s); });
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const txt = (e) => (e ? e.textContent.replace('ⓘ', '').replace(/[▲▼▴▾↓]/g, '').replace(/\s*→\s*/g, ' para ').replace(/[–—]/g, (m) => m).replace(/\s+/g, ' ').trim() : '');
+  const visivel = (e) => !!e && !e.closest('[hidden]') && e.getClientRects().length > 0;
+  const lerTabela = (t) => {
+    const cab = [...t.querySelectorAll('thead tr:last-child th')].map(txt);
+    const linhas = [...t.querySelectorAll('tbody tr')].map((r) => [...r.cells].map(txt)).filter((r) => r.some((c) => c));
+    const nums = cab.map((_, i) => linhas.length > 0 && linhas.every((r) => !r[i] || /^[-+]?(R\$\s*)?[\d.,]+(\s*(mi|mil|%|bi))?(\s*\(.*\))?$|^[—·]$/.test(r[i])));
+    return { cab, linhas, nums };
+  };
+
+  window.PM_REL_COMPLETO = async (raiz, { titulo, arquivo, btn }) => {
+    await loadJs('https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js');
+    await loadJs('https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js');
+    await loadJs('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
+    const { jsPDF } = window.jspdf; const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+    const W = 210, PH = 297, X = 14, CW = W - 28, LIM = PH - 18, NAVY = [31, 56, 100], MUTED = [51, 60, 76], GRID = [201, 211, 227];
+    const who = (window.PM_SESSION && window.PM_SESSION.nome) || '', agora = new Date();
+    let y = 0;
+    const nova = (h) => { if (y + h > LIM) { doc.addPage(); y = 18; } };
+    const par = (t, o = {}) => { if (!t) return; doc.setFont('helvetica', o.b ? 'bold' : o.i ? 'italic' : 'normal'); doc.setFontSize(o.s || 8.8); doc.setTextColor(...(o.c || [30, 30, 30])); const l = doc.splitTextToSize(t, CW - (o.ind || 0)); const lh = (o.s || 8.8) * 0.47; l.forEach((ln, i) => { nova(lh + 0.5); doc.text(ln, X + (o.ind || 0), y, i < l.length - 1 && !o.left ? { align: 'justify', maxWidth: CW - (o.ind || 0) } : undefined); y += lh; }); y += o.after == null ? 1.6 : o.after; };
+    const h1 = (t) => { nova(18); y += 3; doc.setFont('helvetica', 'bold'); doc.setFontSize(12); doc.setTextColor(...NAVY); doc.text(t, X, y); y += 2; doc.setDrawColor(...NAVY); doc.setLineWidth(0.5); doc.line(X, y, X + CW, y); y += 6; };
+    const h2 = (t) => { nova(14); y += 1.5; doc.setFont('helvetica', 'bold'); doc.setFontSize(10); doc.setTextColor(...NAVY); const l = doc.splitTextToSize(t, CW); doc.text(l, X, y); y += l.length * 4.6 + 0.6; };
+    const kpis = (K) => {
+      if (!K.length) return; const por = 4, gap = 3, bw = (CW - gap * (por - 1)) / por;
+      for (let i = 0; i < K.length; i += por) {
+        nova(18); K.slice(i, i + por).forEach(([r, v, o], j) => {
+          const x = X + j * (bw + gap); doc.setDrawColor(...GRID); doc.setFillColor(246, 248, 252); doc.setLineWidth(0.25); doc.roundedRect(x, y, bw, 15.5, 1.5, 1.5, 'FD');
+          doc.setFont('helvetica', 'normal'); doc.setFontSize(6.3); doc.setTextColor(...MUTED); doc.text(doc.splitTextToSize(r.toUpperCase(), bw - 4)[0], x + 2, y + 4);
+          doc.setFont('helvetica', 'bold'); doc.setFontSize(10); doc.setTextColor(...NAVY); doc.text(doc.splitTextToSize(v, bw - 4)[0], x + 2, y + 9.2);
+          if (o) { doc.setFont('helvetica', 'normal'); doc.setFontSize(6); doc.setTextColor(90, 90, 90); doc.text(doc.splitTextToSize(o, bw - 4).slice(0, 1), x + 2, y + 13.2); }
+        }); y += 18.5;
+      }
+    };
+    const tabela = ({ cab, linhas, nums }, rot) => {
+      if (!linhas.length) { par('Nenhum registro.', { i: 1, c: [90, 90, 90] }); return; }
+      if (rot) par(rot, { b: 1, s: 8.6, c: MUTED });
+      const fs = cab.length > 8 ? 6.4 : cab.length > 6 ? 7 : 7.6;
+      const cs = {}; nums.forEach((n, i) => { cs[i] = { halign: n ? 'right' : 'left' }; });
+      doc.autoTable({ startY: y, margin: { left: X, right: X, bottom: 16, top: 16 }, head: [cab], body: linhas, styles: { font: 'helvetica', fontSize: fs, cellPadding: 1.2, lineColor: GRID, lineWidth: 0.2, overflow: 'linebreak', valign: 'middle' },
+        headStyles: { fillColor: NAVY, textColor: 255, fontStyle: 'bold', halign: 'center' }, alternateRowStyles: { fillColor: [246, 248, 252] }, columnStyles: cs,
+        didParseCell: (d) => { if (d.section === 'body' && /^(total|total geral)$/i.test(String(d.row.raw[0] || d.row.raw[1] || ''))) { d.cell.styles.fontStyle = 'bold'; d.cell.styles.fillColor = [232, 237, 246]; } } });
+      y = doc.lastAutoTable.finalY + 4;
+    };
+    const imagem = async (e) => {
+      const r = e.getBoundingClientRect(); if (r.width < 40 || r.height < 30) return;
+      const c = await window.html2canvas(e, { scale: 2, backgroundColor: '#ffffff', useCORS: true, logging: false, ignoreElements: (x) => x.hidden });
+      let w = CW, h = c.height / c.width * w; if (h > 95) { h = 95; w = c.width / c.height * h; }
+      nova(h + 3); doc.addImage(c.toDataURL('image/jpeg', 0.92), 'JPEG', X + (CW - w) / 2, y, w, h); y += h + 4;
+    };
+    const ehGraf = (e) => e.matches('.pm-chart, .ps-mapwrap, .md-mun, .cmp-bars, .ps-viz, .pm-viz');
+
+    if (btn) btn.textContent = 'Montando o relatório…';
+    document.body.classList.add('pm-printing'); window.dispatchEvent(new Event('resize')); await wait(700);
+    try {
+      // capa
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(...MUTED);
+      ['SECRETARIA DE ESTADO DA EDUCAÇÃO – SEED/AP', 'ASSESSORIA DE DESENVOLVIMENTO INSTITUCIONAL – ADINS'].forEach((t, i) => doc.text(t, W / 2, 11 + i * 3.6, { align: 'center' }));
+      doc.setFont('helvetica', 'italic'); doc.setFontSize(7.2); doc.text('Uso interno · relatório de acompanhamento', W / 2, 19.2, { align: 'center' });
+      doc.setDrawColor(...NAVY); doc.setLineWidth(0.8); doc.line(X, 24, X + CW, 24);
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(14); doc.setTextColor(...NAVY); doc.text(titulo, W / 2, 32, { align: 'center' }); y = 39;
+      const st = raiz.querySelector('.eq-status'), filtro = window.PM_GF && window.PM_GF().mun;
+      par([txt(st), filtro ? 'Filtro: ' + filtro : 'Sem filtro de município', 'Gerado em ' + agora.toLocaleDateString('pt-BR') + ' às ' + agora.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) + (who ? ' por ' + who : '')].filter(Boolean).join(' · '), { s: 8, c: MUTED, left: 1 });
+      par(txt(raiz.querySelector('.eq-head p:not(.pm-eyebrow)')), { s: 8.6 });
+      // em resumo
+      const ans = raiz.querySelector('.pm-ans');
+      if (visivel(ans)) { h1('Em resumo'); par(txt(ans.querySelector('.ans-frase')), { s: 9.6, b: 1, c: [20, 20, 20] }); kpis([...ans.querySelectorAll('.ans-kpi')].map((k) => [txt(k.querySelector('span')), txt(k.querySelector('strong')), txt(k.querySelector('small'))])); }
+      // seções e cartões, na ordem da tela
+      const blocos = [...raiz.querySelectorAll(':scope > .pm-section, :scope > .pm-grid')].filter(visivel);
+      let n = 0;
+      for (const b of blocos) {
+        if (btn) btn.textContent = 'Montando o relatório… ' + Math.round(++n / blocos.length * 100) + '%';
+        if (b.matches('.pm-section')) {
+          const hd = b.querySelector('.pm-sechead h3'); if (hd) h1(txt(hd));
+          const sp = b.querySelector('.pm-sechead span'); if (sp && txt(sp)) par('Fonte: ' + txt(sp), { s: 7.6, c: MUTED, i: 1 });
+          [...b.querySelectorAll(':scope > p.pm-sub')].filter(visivel).forEach((p) => par(txt(p)));
+          kpis([...b.querySelectorAll('.pm-kpi')].filter(visivel).map((k) => [txt(k.querySelector('span')), txt(k.querySelector('strong')), txt(k.querySelector('small'))]));
+          continue;
+        }
+        for (const card of [...b.querySelectorAll(':scope > .pm-card')].filter(visivel)) {
+          h2(txt(card.querySelector('h2')));
+          [...card.querySelectorAll('p.pm-sub')].filter(visivel).forEach((p) => { const t = txt(p).replace(/\s*(Clique|Passe o mouse|Use "Percentual")[^.]*\./g, '').trim(); if (t && t !== '—') par(t, { s: 8.2, c: [60, 60, 60] }); });
+          [...card.querySelectorAll('.pm-concl')].filter(visivel).forEach((p) => par(txt(p), { b: 1, s: 8.6, c: NAVY }));
+          const kk = [...card.querySelectorAll('.pm-kpi')].filter(visivel); if (kk.length) kpis(kk.map((k) => [txt(k.querySelector('span')), txt(k.querySelector('strong')), txt(k.querySelector('small'))]));
+          const leg = [...card.querySelectorAll('.pm-legend li')].filter(visivel).map(txt).filter(Boolean);
+          // gráficos
+          const graf = [...card.querySelectorAll('.pm-chart, .ps-mapwrap, .md-mun, .cmp-bars')].filter((e) => visivel(e) && !e.parentElement.closest('.pm-chart, .ps-mapwrap, .md-mun, .cmp-bars'));
+          if (graf.length && leg.length) par('Legenda: ' + leg.join(' · '), { s: 7.6, c: MUTED });
+          for (const g of graf) await imagem(g);
+          // tabelas: todas as linhas; se a tabela muda conforme um seletor (ex.: situação do mandato), sai uma por opção
+          const seg = card.querySelector('[data-md="seg"]');
+          const tabs = [...card.querySelectorAll('table')].filter((t) => visivel(t) && !t.closest('.pm-chart, .ps-mapwrap'));
+          if (seg && tabs.length) {
+            const bts = [...seg.querySelectorAll('button')], antes = bts.find((x) => x.getAttribute('aria-pressed') === 'true');
+            for (const bt of bts) { bt.click(); await wait(150); const t = [...card.querySelectorAll('table')].find(visivel); if (t) tabela(lerTabela(t), txt(bt)); }
+            if (antes) antes.click();
+          } else tabs.forEach((t) => tabela(lerTabela(t)));
+          // listas numeradas (ex.: melhorias)
+          card.querySelectorAll('ol.cmp-ol > li').forEach((li, i) => { const [t, ...ps] = [...li.children]; par((i + 1) + '. ' + txt(t), { b: 1, s: 9, c: NAVY, left: 1, after: 0.6 }); ps.forEach((p) => par(txt(p), { s: 8.4, ind: 4, b: p.classList.contains('cmp-meta') })); });
+        }
+      }
+      // fonte e notas
+      const notas = [...raiz.querySelectorAll(':scope > .pm-note')].filter(visivel);
+      const sobre = raiz.querySelector('.eq-sobre');
+      if (notas.length || sobre) { h1('Fontes e observações'); notas.forEach((p) => par(txt(p).replace(/Abrir a planilha.*$/, ''), { s: 8 })); if (sobre) [...sobre.querySelectorAll('dt')].forEach((dt) => par(txt(dt) + ': ' + txt(dt.nextElementSibling), { s: 8 })); }
+      const np = doc.getNumberOfPages();
+      for (let i = 1; i <= np; i++) {
+        doc.setPage(i); doc.setDrawColor(...GRID); doc.setLineWidth(0.3); doc.line(X, PH - 12, X + CW, PH - 12);
+        doc.setFont('helvetica', 'italic'); doc.setFontSize(7); doc.setTextColor(...MUTED); doc.text(ASSIN, W / 2, PH - 8.5, { align: 'center' });
+        doc.setFont('helvetica', 'normal'); doc.text(titulo, X, PH - 5); doc.text('Gerado em ' + agora.toLocaleDateString('pt-BR') + ' · página ' + i + ' de ' + np, X + CW, PH - 5, { align: 'right' });
+      }
+    } finally { document.body.classList.remove('pm-printing'); window.dispatchEvent(new Event('resize')); }
+    const d = agora, stamp = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    return window.PM_SALVAR(doc.output('blob'), (arquivo || titulo).replace(/[\\/:*?"<>|]/g, '-') + ' - ' + stamp + '.pdf');
+  };
+
+  document.addEventListener('click', async (ev) => {
+    const b = ev.target.closest('[data-rel-completo]'); if (!b || b.disabled) return;
+    const raiz = document.getElementById(b.dataset.relCompleto); if (!raiz) return;
+    const label = b.textContent; b.disabled = true;
+    try { const r = await window.PM_REL_COMPLETO(raiz, { titulo: b.dataset.relTitulo || 'Relatório completo', arquivo: b.dataset.relArquivo, btn: b }); b.textContent = r === 'salvo' ? 'PDF salvo' : 'PDF pronto'; }
+    catch (e) { b.textContent = window.PM_PDF_MSG ? window.PM_PDF_MSG(e) : 'Não foi possível gerar o PDF'; }
+    finally { setTimeout(() => { b.textContent = label; b.disabled = false; }, 2500); }
+  });
+})();
+</script>
+<script>
 // ---------- PROEM › Raio-x: seção de Pessoal da escola (folha do SIGRH, só totais) ----------
 (() => {
   const q = (k) => document.querySelector('[data-rx-pes="' + k + '"]');
@@ -7049,7 +7424,7 @@ window.PS_GEO = [{"n":"Amap\u00e1","c":"1600105","p":[[[[-49.901,1.24],[-49.988,
         const T = D.transp, tl = T.meses[T.meses.length - 1], tr = (m) => m.mun.filter((r) => M(r.m) === F.mun);
         const pr = soma([...P.values()], (v) => v), al = soma(E, (e) => e.al);
         const par = [F.mun + ' tem ' + num(E.length) + ' escolas estaduais no Censo ' + F.ano + ' (' + num(E.filter((e) => e.zona === 'Rural').length) + ' na zona rural), com ' + num(al) + ' alunos' + (E.some((e) => e.integral === 'Sim') ? ', das quais ' + num(E.filter((e) => e.integral === 'Sim').length) + ' de tempo integral' : '') + '.'];
-        if (G) par.push('Na habilitação do GTAE 2026, ' + num(gh) + ' de ' + num(G.length) + ' escolas estão habilitadas (' + pct(gh / (G.length || 1)) + '); ' + num(G.filter((x) => sitOf(x) === 'Não habilitada').length) + ' não habilitadas e ' + num(G.filter((x) => sitOf(x) === 'Não apresentou').length) + ' não apresentaram documentação.');
+        if (G) par.push('Na habilitação do GTAE 2026, ' + num(G.filter((x) => sitOf(x) === 'Habilitada').length) + ' de ' + num(G.length) + ' escolas estão habilitadas e ' + num(G.filter((x) => sitOf(x) === 'Habilitada c/ ressalvas').length) + ' habilitadas com ressalvas (' + pct(gh / (G.length || 1)) + ' somadas); ' + num(G.filter((x) => sitOf(x) === 'Não habilitada').length) + ' não habilitadas e ' + num(G.filter((x) => sitOf(x) === 'Não apresentou').length) + ' não apresentaram documentação.');
         par.push('No PDDE, ' + num(FN.filter((r) => r.pc === 'pend').length) + ' de ' + num(FN.length) + ' escolas têm pendência de prestação de contas e ' + num(FN.filter((r) => r.cad === 'vencido').length) + ' estão com o mandato da UEx vencido; o saldo parado nas contas soma ' + brl(soma(FN, (r) => r.saldoTot)) + '.');
         par.push('O PROEM repassou ' + brl(pr) + ' às escolas do município em ' + F.ano + '.' + (tr(tl).length ? ' No transporte escolar, a folha de ' + tl.nome.toLowerCase() + ' pagou ' + brl(soma(tr(tl), (r) => r.v)) + ' por ' + num(soma(tr(tl), (r) => r.tot)) + ' transportes.' : ''));
         return { titulo: 'Ficha consolidada – ' + F.mun + ' – ' + F.ano, sub: 'Rede estadual em ' + F.mun + '. Fontes: Censo Escolar ' + F.ano + ', ' + (gt ? fonteG() : 'GTAE ainda carregando') + ', FNDE/PDDE Info (' + new Date(D.fnde.lido_em + 'T12:00').toLocaleDateString('pt-BR') + '), PROEM e transporte escolar.',
@@ -7060,6 +7435,7 @@ window.PS_GEO = [{"n":"Amap\u00e1","c":"1600105","p":[[[[-49.901,1.24],[-49.988,
   ];
 
   // ---------- tela ----------
+  const RV = () => { const A = window.PM_SESSION && window.PM_SESSION.areas; return A && A.rl ? R.filter((r) => A.rl.includes(r.g)) : R; };
   let atual = R[0], FV = {}, prontoCampos = null, tm = 0, ultimo = null;
   const X = () => ({ cols: [...document.querySelectorAll('[data-rl-col]')].filter((c) => c.checked).map((c) => c.dataset.rlCol), hist: $('hist').checked });
   const longas = (cab, linhas, nums) => cab.map((_, i) => !nums.includes(i) && linhas.some((l) => String(l[i] || '').length > 26));
@@ -7148,11 +7524,12 @@ window.PS_GEO = [{"n":"Amap\u00e1","c":"1600105","p":[[[[-49.901,1.24],[-49.988,
   };
   const CURTO = { 'esc-recorte': 'Escolas por recorte (com histórico)', 'esc-mun': 'Escolas e alunos por município', 'gtae-hab': 'Habilitadas e não habilitadas', 'gtae-docs': 'Documentos pendentes', 'gtae-proc': 'Processos e repasses', 'gtae-qdd': 'QDD: dotação e saldo', 'orc-exec': 'Execução por item', 'orc-mov': 'Despesas, reforços e anulações', 'orc-cont': 'Contratos: vigência e saldo', 'orc-loc': 'Locação de imóveis', 'ude-folha': 'Folha da UDE', 'pes-folha': 'Pessoal FUNDEB e NÃO FUNDEB', 'tr-mun': 'Transporte escolar', 'fnde-pc': 'PDDE: prestação de contas', 'fnde-saldo': 'PDDE: saldos em conta', 'proem-rep': 'PROEM: repasses por escola', 'mun-ficha': 'Ficha do município' };
   const catalogo = () => {
-    const s2 = $('escolha'); if (!s2.options.length) { [...grupo(R, (r) => r.g).entries()].forEach(([g, rs]) => { const og = document.createElement('optgroup'); og.label = g; rs.forEach((r) => og.append(new Option(CURTO[r.id] || r.nome, r.id))); s2.append(og); }); s2.addEventListener('change', () => abrir(s2.value)); }
+    if (!RV().includes(atual)) atual = RV()[0];
+    const s2 = $('escolha'); if (!s2.options.length) { [...grupo(RV(), (r) => r.g).entries()].forEach(([g, rs]) => { const og = document.createElement('optgroup'); og.label = g; rs.forEach((r) => og.append(new Option(CURTO[r.id] || r.nome, r.id))); s2.append(og); }); s2.addEventListener('change', () => abrir(s2.value)); }
     s2.value = atual.id;
   };
   const abrir = (id, filtros) => {
-    const r = R.find((x) => x.id === id) || R[0]; if (r !== atual) { atual = r; prontoCampos = null; $('paisagem').checked = !!r.paisagem; }
+    const r = RV().find((x) => x.id === id) || RV()[0]; if (r !== atual) { atual = r; prontoCampos = null; $('paisagem').checked = !!r.paisagem; }
     if (filtros) { FV[r.id] = { ...(FV[r.id] || {}), ...filtros }; prontoCampos = null; }
     catalogo(); render(); window.dispatchEvent(new Event('pm:rl'));
   };
@@ -7160,7 +7537,7 @@ window.PS_GEO = [{"n":"Amap\u00e1","c":"1600105","p":[[[[-49.901,1.24],[-49.988,
   const iniciar = () => { if (iniciado) return; iniciado = true; document.querySelectorAll('[data-rl-col]').forEach((c) => c.addEventListener('change', render)); $('hist').addEventListener('change', render); $('pdf').addEventListener('click', pdf); $('csv').addEventListener('click', planilha); $('paisagem').checked = !!atual.paisagem; catalogo(); render(); };
   // compatível com os atalhos antigos (PM_RL_ABRIR('integral')) e com os novos (PM_RL_ABRIR('gtae-hab', {sit: 'Não habilitada'}))
   window.PM_RL_ABRIR = (id, filtros) => { iniciar(); if (RECORTES.some((r) => r[0] === id)) abrir('esc-recorte', { recorte: id }); else abrir(id, filtros); };
-  window.PM_RL_LISTA = () => R.map((r) => ({ id: r.id, g: r.g, nome: CURTO[r.id] || r.nome, on: r === atual }));
+  window.PM_RL_LISTA = () => RV().map((r) => ({ id: r.id, g: r.g, nome: CURTO[r.id] || r.nome, on: r === atual }));
   const vis = () => { const a = document.getElementById('eq-relatorios'); return a && !a.hidden; };
   window.addEventListener('pm:fonte', () => { if (iniciado && vis() && ((atual.live || []).length || (atual.opc || []).length)) agenda(); });
   const start = () => { if (vis()) iniciar(); new MutationObserver(() => { if (vis()) iniciar(); }).observe(document.getElementById('eq-relatorios'), { attributes: true, attributeFilter: ['hidden'] }); };
@@ -7282,10 +7659,10 @@ window.PS_GEO = [{"n":"Amap\u00e1","c":"1600105","p":[[[[-49.901,1.24],[-49.988,
   const A = {
     gtae: () => {
       const G = window.PM_GTAE && window.PM_GTAE.G; if (!G || !G.esc) return null;
-      const fm = window.PM_GF && window.PM_GF().mun, E = fm ? G.esc.filter((x) => M(x.mun) === fm) : G.esc; if (!E.length) return null; const n = E.length, h = E.filter(hab).length, na = E.filter((x) => sit(x) === 'Não apresentou').length, nh = E.filter((x) => sit(x) === 'Não habilitada').length;
+      const fm = window.PM_GF && window.PM_GF().mun, E = fm ? G.esc.filter((x) => M(x.mun) === fm) : G.esc; if (!E.length) return null; const n = E.length, h = E.filter(hab).length, na = E.filter((x) => sit(x) === 'Não apresentou').length, nh = E.filter((x) => sit(x) === 'Não habilitada').length, nr = E.filter((x) => sit(x) === 'Habilitada c/ ressalvas').length;
       const P = G.desp && G.desp.tot, ex = P && P.dot ? P.desp / P.dot : null, r = window.PM_RITMO(), Dd = (G.dados || []).filter((x) => !fm || M(x.mun) === fm);
-      const Dd0 = Dd; const fr = (fm ? 'Em ' + fm + ', ' : '') + num(h) + ' de ' + num(n) + ' escolas estão habilitadas (' + pct(h / n) + '); ' + num(na) + ' ainda não apresentaram documentos e ' + num(nh) + ' não foram habilitadas.' + (Dd.length ? ' Já são ' + num(Dd.length) + ' processos lançados, somando ' + curto(soma(Dd, (x) => x.valor)) + '.' : '');
-      return { fr, st: ex != null && ex < r - 0.15 ? 'warn' : na > n * 0.25 ? 'warn' : 'ok', fontes: ['gtae'], k: [['Escolas habilitadas', num(h), pct(h / n) + ' de ' + num(n)], ['Sem habilitação', num(n - h), num(na) + ' não apresentaram', na ? 'warn' : ''], ['Não habilitadas', num(nh), 'com parecer contrário', nh ? 'warn' : ''], ['QDD executado', ex != null ? pct(ex) : '—', 'ritmo do ano: ' + pct(r), ex != null && ex < r - 0.15 ? 'warn' : 'ok']] };
+      const Dd0 = Dd; const fr = (fm ? 'Em ' + fm + ', ' : '') + (fm ? 'das ' : 'Das ') + num(n) + ' escolas, ' + num(h - nr) + (h - nr === 1 ? ' está habilitada' : ' estão habilitadas') + ' e ' + num(nr) + (nr === 1 ? ' está habilitada' : ' estão habilitadas') + ' com ressalvas (' + pct(h / n) + ' somadas); ' + num(na) + ' ainda não apresentaram documentos e ' + num(nh) + ' não foram habilitadas.' + (Dd.length ? ' Já são ' + num(Dd.length) + ' processos lançados, somando ' + curto(soma(Dd, (x) => x.valor)) + '.' : '');
+      return { fr, st: ex != null && ex < r - 0.15 ? 'warn' : na > n * 0.25 ? 'warn' : 'ok', fontes: ['gtae'], k: [['Habilitadas', num(h - nr), 'de ' + num(n) + ' · sem ressalvas'], ['Habilitadas c/ ressalvas', num(nr), pct(nr / n) + ' de ' + num(n), nr ? 'warn' : ''], ['Sem habilitação', num(n - h), num(na) + ' não apresentaram · ' + num(nh) + ' não habilitadas', na || nh ? 'warn' : ''], ['QDD executado', ex != null ? pct(ex) : '—', 'ritmo do ano: ' + pct(r), ex != null && ex < r - 0.15 ? 'warn' : 'ok']] };
     },
     orc: () => {
       const O = window.PM_ORC && window.PM_ORC.O, P = O && O.prop; if (!P || !P.total) return null;
@@ -8006,7 +8383,7 @@ window.PS_GEO = [{"n":"Amap\u00e1","c":"1600105","p":[[[[-49.901,1.24],[-49.988,
       if (p.some((x) => x.tipo === 'del')) tr.className = 'adm-del'; else if (p.length) tr.className = 'adm-pend';
       const c1 = document.createElement('td'); c1.textContent = u.nome + (u.u === S.u ? ' (você)' : '');
       const c2 = document.createElement('td'); c2.textContent = u.u;
-      const c3 = document.createElement('td'); const tg = document.createElement('span'); tg.className = 'adm-tag' + (u.adm ? ' adm' : ''); tg.textContent = u.adm ? 'Administrador' : 'Usuário'; c3.append(tg);
+      const c3 = document.createElement('td'); const tg = document.createElement('span'); tg.className = 'adm-tag' + (u.adm ? ' adm' : ''); tg.textContent = u.adm ? 'Administrador' : u.areas && u.areas.eq ? 'Acesso: ' + u.areas.eq.map((e) => ({ gtae: 'GTAE', proem: 'PROEM', relatorios: 'Relatórios', orcamento: 'Orçamento', fnde: 'FNDE', dados: 'Dados', assessor: 'Visão do Assessor' })[e] || e).join(', ') : 'Usuário'; c3.append(tg);
       const c4 = document.createElement('td');
       const bt = (t, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'pm-btn'; b.textContent = t; b.onclick = fn; c4.append(b); };
       if (!p.some((x) => x.tipo === 'del')) {
@@ -8107,7 +8484,7 @@ window.PS_GEO = [{"n":"Amap\u00e1","c":"1600105","p":[[[[-49.901,1.24],[-49.988,
         const lista = [];
         for (const x of users.filter((u) => !removidos.has(u.u))) {
           const iv = crypto.getRandomValues(new Uint8Array(12));
-          const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, dk, new TextEncoder().encode(JSON.stringify({ u: x.u, nome: x.nome }))));
+          const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, dk, new TextEncoder().encode(JSON.stringify({ u: x.u, nome: x.nome, ...(x.areas ? { areas: x.areas } : {}) }))));
           lista.push({ h: await hashU(x.u), ...(x.adm ? { adm: true } : {}), salt: x.salt, iv: x.iv, wk: x.wk, id: { iv: b64e(iv), ct: b64e(ct) } });
         }
         const novo = { v: 2, iter: S.auth.iter, users: lista };
