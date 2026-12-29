@@ -6638,28 +6638,37 @@ window.PS_GEO = [{"n":"Amap\u00e1","c":"1600105","p":[[[[-49.901,1.24],[-49.988,
   const ASSIN = 'Desenvolvido por Lindanor Vilhena · Estudante de Sistemas de Informação – UNINTER';
   const loadJs = (src) => new Promise((ok, bad) => { if (document.querySelector('script[src="' + src + '"]')) return ok(); const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = bad; document.head.append(s); });
   // gera um PDF A4 com cabeçalho institucional e a tabela pedida; devolve 'salvo' | 'gerado' | código de erro
-  window.PM_LISTA_PDF = async ({ titulo, sub, cab, linhas, arquivo, colunas, secoes, paisagem, kpis, totais }) => {
+  window.PM_LISTA_PDF = async ({ titulo, sub, cab, linhas, arquivo, colunas, secoes, paisagem, kpis, totais, tema }) => {
     await loadJs('https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js');
     await loadJs('https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js');
     const { jsPDF } = window.jspdf; const doc = new jsPDF({ unit: 'mm', format: 'a4', orientation: paisagem ? 'landscape' : 'portrait' });
-    const W = paisagem ? 297 : 210, PH = paisagem ? 210 : 297, X = 15, CW = W - 30, NAVY = [31, 56, 100], MUTED = [51, 60, 76], GRID = [201, 211, 227], LIM = PH - 19;
+    const FL = tema === 'floresta', W = paisagem ? 297 : 210, PH = paisagem ? 210 : 297, X = 15, CW = W - 30, NAVY = FL ? [30, 86, 49] : [31, 56, 100], MUTED = FL ? [74, 52, 32] : [51, 60, 76], GRID = FL ? [201, 220, 192] : [201, 211, 227], LIM = PH - 19;
+    const FOLHA = [238, 245, 234], IPE = [255, 244, 194], BARRO = [233, 220, 201], BARROT = [74, 52, 32], BARROB = [139, 94, 52], URUCUM = [178, 58, 43], TUCUMA = [224, 138, 30];
+    const arvore = (cx, cy, s, cor) => { doc.setFillColor(...cor); doc.triangle(cx, cy - 3.2 * s, cx - 2.4 * s, cy + 0.6 * s, cx + 2.4 * s, cy + 0.6 * s, 'F'); doc.triangle(cx, cy - 4.6 * s, cx - 1.8 * s, cy - 1.4 * s, cx + 1.8 * s, cy - 1.4 * s, 'F'); doc.rect(cx - 0.45 * s, cy + 0.6 * s, 0.9 * s, 1.4 * s, 'F'); };
     const who = (window.PM_SESSION && window.PM_SESSION.nome) || '', hoje = new Date().toLocaleDateString('pt-BR');
     // última linha em negrito quando é a linha de total
-    const totCell = (on, cols) => ({ didParseCell: (d) => { if (d.section === 'head') { const h = cols && cols[d.column.index] && cols[d.column.index].halign; d.cell.styles.halign = h || 'center'; } if (on && d.section === 'body' && d.row.index === d.table.body.length - 1) { d.cell.styles.fontStyle = 'bold'; d.cell.styles.fillColor = [232, 237, 246]; } } });
+    const totCell = (on, cols) => ({ didParseCell: (d) => { if (d.section === 'head') { const h = cols && cols[d.column.index] && cols[d.column.index].halign; d.cell.styles.halign = h || 'center'; } if (FL && d.section === 'body') { const t = String(d.cell.raw == null ? '' : d.cell.raw); if (t === 'Atenção') { d.cell.styles.textColor = URUCUM; d.cell.styles.fontStyle = 'bold'; } else if (t === 'Em dia') { d.cell.styles.textColor = NAVY; d.cell.styles.fontStyle = 'bold'; } } if (on && d.section === 'body' && d.row.index === d.table.body.length - 1) { d.cell.styles.fontStyle = 'bold'; d.cell.styles.fillColor = FL ? BARRO : [232, 237, 246]; if (FL) d.cell.styles.textColor = BARROT; } }, didDrawCell: (d) => { if (FL && on && d.section === 'body' && d.row.index === d.table.body.length - 1) { doc.setDrawColor(...BARROB); doc.setLineWidth(0.3); doc.line(d.cell.x, d.cell.y + 0.2, d.cell.x + d.cell.width, d.cell.y + 0.2); doc.line(d.cell.x, d.cell.y + 0.8, d.cell.x + d.cell.width, d.cell.y + 0.8); } } });
     const vazio = (l, c) => (l && l.length ? l : [[{ content: 'Nenhum registro com os filtros escolhidos.', colSpan: c.length, styles: { halign: 'center', textColor: [90, 90, 90] } }]]);
+    if (FL) {
+      doc.setFillColor(...NAVY); doc.rect(0, 0, W, 21, 'F'); doc.setFillColor(...TUCUMA); doc.rect(0, 21, W, 1.1, 'F'); doc.setFillColor(...IPE); doc.rect(0, 22.1, W, 0.7, 'F');
+      doc.setTextColor(255, 255, 255); doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.text('SECRETARIA DE ESTADO DA EDUCAÇÃO – SEED/AP', X, 9.6);
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(7.8); doc.text('Assessoria de Desenvolvimento Institucional – ADINS · uso interno', X, 14.2);
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(7.8); doc.setTextColor(220, 235, 214); doc.text('Painel das Equipes ADINS', X + CW, 12, { align: 'right' });
+    } else {
     doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(...MUTED);
     ['SECRETARIA DE ESTADO DA EDUCAÇÃO – SEED/AP', 'ASSESSORIA DE DESENVOLVIMENTO INSTITUCIONAL – ADINS'].forEach((t, i) => doc.text(t, W / 2, 11 + i * 3.6, { align: 'center' }));
     doc.setFont('helvetica', 'italic'); doc.setFontSize(7.2); doc.text('Uso interno · relatório de acompanhamento', W / 2, 19.2, { align: 'center' });
     doc.setDrawColor(...NAVY); doc.setLineWidth(0.8); doc.line(X, 24, X + CW, 24);
+    }
     doc.setFont('helvetica', 'bold'); doc.setFontSize(13); doc.setTextColor(...NAVY);
-    const tl = doc.splitTextToSize(titulo, CW); doc.text(tl, W / 2, 31, { align: 'center' });
-    let y = 31 + tl.length * 5.4;
+    const tl = doc.splitTextToSize(titulo, CW); doc.text(tl, W / 2, FL ? 32 : 31, { align: 'center' });
+    let y = (FL ? 32 : 31) + tl.length * 5.4;
     if (sub) { doc.setFont('helvetica', 'normal'); doc.setFontSize(8.6); doc.setTextColor(60, 60, 60); const sl = doc.splitTextToSize(sub, CW); doc.text(sl, X, y); y += sl.length * 3.9 + 2; }
     // faixa com os números principais
     if (kpis && kpis.length) {
       const k = kpis.slice(0, paisagem ? 6 : 4), gap = 3, bw = (CW - gap * (k.length - 1)) / k.length;
       k.forEach(([rot, val, obs], i) => {
-        const x = X + i * (bw + gap); doc.setDrawColor(...GRID); doc.setFillColor(246, 248, 252); doc.setLineWidth(0.25); doc.roundedRect(x, y, bw, 15, 1.5, 1.5, 'FD');
+        const x = X + i * (bw + gap); doc.setDrawColor(...GRID); doc.setFillColor(...(FL ? FOLHA : [246, 248, 252])); doc.setLineWidth(0.25); doc.roundedRect(x, y, bw, 15, 1.5, 1.5, 'FD'); if (FL) { doc.setFillColor(...NAVY); doc.rect(x, y + 1.5, 0.9, 12, 'F'); }
         doc.setFont('helvetica', 'normal'); doc.setFontSize(6.6); doc.setTextColor(...MUTED); doc.text(doc.splitTextToSize(String(rot).toUpperCase(), bw - 4)[0], x + 2.2, y + 4.2);
         doc.setFont('helvetica', 'bold'); doc.setFontSize(10.5); doc.setTextColor(...NAVY); doc.text(doc.splitTextToSize(String(val), bw - 4)[0], x + 2.2, y + 9.4);
         if (obs) { doc.setFont('helvetica', 'normal'); doc.setFontSize(6.2); doc.setTextColor(90, 90, 90); doc.text(doc.splitTextToSize(String(obs), bw - 4)[0], x + 2.2, y + 13.2); }
@@ -6668,14 +6677,14 @@ window.PS_GEO = [{"n":"Amap\u00e1","c":"1600105","p":[[[[-49.901,1.24],[-49.988,
     }
     doc.autoTable({ startY: y, margin: { left: X, right: X, bottom: 16, top: 16 }, head: [cab], body: vazio(linhas, cab),
       styles: { font: 'helvetica', fontSize: 7.8, cellPadding: 1.5, lineColor: GRID, lineWidth: 0.2, overflow: 'linebreak', valign: 'middle', halign: 'center' }, headStyles: { fillColor: NAVY, textColor: 255, fontStyle: 'bold' },
-      alternateRowStyles: { fillColor: [246, 248, 252] }, columnStyles: colunas || {}, ...totCell(totais && linhas && linhas.length, colunas) });
+      alternateRowStyles: { fillColor: FL ? FOLHA : [246, 248, 252] }, columnStyles: colunas || {}, ...totCell(totais && linhas && linhas.length, colunas) });
     // seções depois da relação (ex.: breve histórico, resumos): título, parágrafos, tabela pequena e lista
     (secoes || []).forEach((sc) => {
       let yy = doc.lastAutoTable.finalY + 8; const novaPag = (h) => { if (yy + h > LIM) { doc.addPage(); yy = 20; } };
-      novaPag(16); doc.setFont('helvetica', 'bold'); doc.setFontSize(11); doc.setTextColor(...NAVY); doc.text(sc.titulo, X, yy); yy += 2; doc.setDrawColor(...NAVY); doc.setLineWidth(0.4); doc.line(X, yy, X + CW, yy); yy += 5;
+      novaPag(16); doc.setFont('helvetica', 'bold'); doc.setFontSize(11); doc.setTextColor(...NAVY); doc.text(sc.titulo, X, yy); yy += 2; doc.setDrawColor(...(FL ? GRID : NAVY)); doc.setLineWidth(FL ? 0.5 : 0.4); doc.line(X, yy, X + CW, yy); if (FL) { doc.setFillColor(...TUCUMA); doc.rect(X, yy - 0.45, 18, 0.9, 'F'); } yy += 5;
       doc.setFont('helvetica', 'normal'); doc.setFontSize(8.8); doc.setTextColor(30, 30, 30);
       (sc.paragrafos || []).forEach((t) => { const l = doc.splitTextToSize(t, CW); novaPag(l.length * 4.1); doc.text(l, X, yy, { align: 'justify', maxWidth: CW }); yy += l.length * 4.1 + 2; });
-      if (sc.cab) { doc.autoTable({ startY: yy, margin: { left: X, right: X, bottom: 16, top: 16 }, head: [sc.cab], body: vazio(sc.linhas, sc.cab), styles: { font: 'helvetica', fontSize: 8, cellPadding: 1.4, lineColor: GRID, lineWidth: 0.2, valign: 'middle', halign: 'center' }, headStyles: { fillColor: [90, 110, 150], textColor: 255, fontStyle: 'bold' }, columnStyles: sc.colunas || {}, ...totCell(sc.totais && sc.linhas && sc.linhas.length, sc.colunas) }); yy = doc.lastAutoTable.finalY + 5; }
+      if (sc.cab) { doc.autoTable({ startY: yy, margin: { left: X, right: X, bottom: 16, top: 16 }, head: [sc.cab], body: vazio(sc.linhas, sc.cab), styles: { font: 'helvetica', fontSize: 8, cellPadding: 1.4, lineColor: GRID, lineWidth: 0.2, valign: 'middle', halign: 'center' }, headStyles: { fillColor: FL ? NAVY : [90, 110, 150], textColor: 255, fontStyle: 'bold' }, alternateRowStyles: FL ? { fillColor: FOLHA } : {}, columnStyles: sc.colunas || {}, ...totCell(sc.totais && sc.linhas && sc.linhas.length, sc.colunas) }); yy = doc.lastAutoTable.finalY + 5; }
       (sc.itens || []).forEach(([cab2, txt2]) => {
         doc.setFontSize(8.6); const l = doc.splitTextToSize(txt2, CW - 22); novaPag(l.length * 3.9 + 1);
         doc.setFont('helvetica', 'bold'); doc.setTextColor(...NAVY); doc.text(cab2, X, yy); doc.setFont('helvetica', 'normal'); doc.setTextColor(30, 30, 30); doc.text(l, X + 22, yy); yy += l.length * 3.9 + 2;
@@ -6685,7 +6694,7 @@ window.PS_GEO = [{"n":"Amap\u00e1","c":"1600105","p":[[[[-49.901,1.24],[-49.988,
     const n = doc.getNumberOfPages();
     for (let i = 1; i <= n; i++) {
       doc.setPage(i); doc.setDrawColor(...GRID); doc.setLineWidth(0.3); doc.line(X, PH - 12, X + CW, PH - 12);
-      doc.setFont('helvetica', 'italic'); doc.setFontSize(7.2); doc.setTextColor(...MUTED); doc.text(ASSIN, W / 2, PH - 8.5, { align: 'center' });
+      doc.setFont('helvetica', 'italic'); doc.setFontSize(7.2); doc.setTextColor(...MUTED); doc.text(ASSIN, W / 2, PH - 8.5, { align: 'center' }); if (FL) { doc.setFillColor(...NAVY); doc.rect(0, PH - 2.2, W, 2.2, 'F'); doc.setFillColor(...TUCUMA); doc.rect(0, PH - 2.9, W, 0.7, 'F'); }
       doc.setFont('helvetica', 'normal'); doc.setFontSize(7.2); doc.text(titulo.slice(0, paisagem ? 120 : 80), X, PH - 5);
       doc.text('Gerado em ' + hoje + (who ? ' por ' + who : '') + ' · página ' + i + ' de ' + n, X + CW, PH - 5, { align: 'right' });
     }
@@ -6797,7 +6806,7 @@ window.PS_GEO = [{"n":"Amap\u00e1","c":"1600105","p":[[[[-49.901,1.24],[-49.988,
   const nf = (v) => Math.round(v).toLocaleString('pt-BR');
   const pc = (v) => (v * 100).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + '%';
   const brl = (v) => 'R$ ' + v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  const curto = (v) => (Math.abs(v) >= 1e6 ? 'R$ ' + (v / 1e6).toLocaleString('pt-BR', { maximumFractionDigits: 2 }) + ' mi' : Math.abs(v) >= 1e3 ? 'R$ ' + (v / 1e3).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' mil' : brl(v));
+  const curto = (v) => (v < 0 ? '−' : '') + 'R$ ' + Math.abs(+v || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const vari = (a, b) => (a ? (b / a - 1 >= 0 ? '+' : '') + pc(b / a - 1) : b ? 'novo' : '—');
   const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
   const nome = (t) => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/[^A-Z0-9 ]/g, ' ')
@@ -7079,7 +7088,7 @@ window.PS_GEO = [{"n":"Amap\u00e1","c":"1600105","p":[[[[-49.901,1.24],[-49.988,
   const ST = [['pago', 'Pago', '#3ccf91'], ['liq', 'Liquidado, falta pagar', '#7cc4ff'], ['aliq', 'Empenhado, a liquidar', '#f2a93b'], ['sem', 'Sem empenho localizado', '#8a96ad']];
   const COR = Object.fromEntries(ST.map(([k, , c]) => [k, c])), NOME = Object.fromEntries(ST.map(([k, n]) => [k, n]));
   const brl = (v) => 'R$ ' + v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  const curto = (v) => (Math.abs(v) >= 1e6 ? 'R$ ' + (v / 1e6).toLocaleString('pt-BR', { maximumFractionDigits: 2 }) + ' mi' : Math.abs(v) >= 1e3 ? 'R$ ' + (v / 1e3).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' mil' : brl(v));
+  const curto = (v) => (v < 0 ? '−' : '') + 'R$ ' + Math.abs(+v || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const nf = (v) => Math.round(v).toLocaleString('pt-BR'), pc = (v) => (v * 100).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + '%';
   const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
   const muni = (m) => (window.PMV && window.PMV.mun(m)) || String(m || '').trim();
@@ -7564,6 +7573,36 @@ window.PS_GEO = [{"n":"Amap\u00e1","c":"1600105","p":[[[[-49.901,1.24],[-49.988,
           cab: ['Nº', 'Escola', 'Zona', 'Perfil', 'Alunos', 'Habilitação GTAE', 'PDDE prest. contas', 'Saldo PDDE', 'PROEM ' + F.ano], linhas, nums: [0, 4, 7, 8], tot: true,
           secoes: [{ titulo: 'Resumo do município', paragrafos: par }, ...(tr(tl).length ? [{ titulo: 'Transporte escolar no ano', cab: ['Mês', 'Escolas', 'Transportes', 'Valor'], linhas: T.meses.map((m) => [m.nome, num(soma(tr(m), (r) => r.esc)), num(soma(tr(m), (r) => r.tot)), brl(soma(tr(m), (r) => r.v))]), nums: [1, 2, 3] }] : [])] };
       } },
+    { id: 'mun-tour', tema: 'floresta', g: 'Município', nome: 'Visão geral do município (tour)', desc: 'O tour do município em PDF: localização e acesso, escolas por tipologia, alunos, PROEM, GTAE, transporte escolar, FNDE/PDDE e checklist, com a relação das escolas por tipologia no final.', f: ['esc', 'transp'],
+      campos: (D) => [{ k: 'mun', l: 'Município', o: uniq(D.esc.map((e) => e.mun)).map((m) => [m, m]), d: 'Oiapoque' }],
+      build: (D, F) => {
+        const A = window.PM_TOUR_API;
+        if (!A || !A.D) { if (A) A.carrega().then(() => window.PM_RL_ABRIR && window.PM_RL_ABRIR('mun-tour', F)); return { titulo: 'Visão geral do município', sub: 'Carregando os dados do tour… o relatório aparece em instantes.', kpis: [], cab: ['Aviso'], linhas: [['Carregando os dados.']], nums: [] }; }
+        const Mn = A.munNome(F.mun || 'Oiapoque'), x = A.dados(Mn), ac = A.ACESSO[A.nk(Mn)] || [], MODN = { terrestre: 'terrestre', fluvial: 'fluvial', aereo: 'aéreo' };
+        const TP = { I: [], II: [], III: [], IV: [], V: [] }; x.E.forEach((e) => TP[A.tipo(e)].push(e));
+        const ph = x.GE.length ? x.hab / x.GE.length : 0;
+        const ck = [[x.n > 0, 'Rede estadual mapeada', num(x.n) + ' escolas'], [x.g && x.nap === 0, 'Todas com documentos no GTAE', x.g ? num(x.GE.length - x.nap) + ' de ' + num(x.GE.length) : '—'], [x.g && ph >= 0.8, 'Habilitação acima de 80%', x.g ? pct(ph) : '—'], [x.pend === 0, 'PDDE sem pendências', num(x.pend) + ' pendentes'], [x.venc === 0, 'Mandatos da UEx em dia', num(x.venc) + ' vencidos'], [x.pv > 0, 'PROEM 2026 programado', brl(x.pv)], [x.tTer + x.tFlu > 0 || x.rural === 0, 'Transporte escolar ativo', num(x.tTer + x.tFlu) + ' transportes']];
+        const et = (x.temMat ? [['Educação infantil', x.inf], ['Fundamental I (anos iniciais)', x.f1], ['Fundamental II (anos finais)', x.f2]] : [['Educação infantil', x.inf], ['Ensino fundamental', x.fund]]).concat([['Ensino médio', x.med], ['Educação profissional', x.prof], ['EJA', x.eja], ['Educação especial', x.espc]]).filter((r) => r[1] > 0);
+        const TE = D.transp && D.transp.escolas ? D.transp.escolas.lista.filter((r) => A.nk(A.munNome(r[0])) === A.nk(Mn) || A.nk(r[0]).startsWith(A.nk(Mn))) : [];
+        const rel = []; Object.keys(TP).forEach((t) => TP[t].slice().sort((a, b) => (+b.m_total || 0) - (+a.m_total || 0)).forEach((e) => rel.push(['', 'Tipologia ' + t, e.escola, num(+e.m_total), e.perfil, e.zona])));
+        rel.forEach((r, i) => { r[0] = String(i + 1); });
+        const secoes = [
+          { titulo: 'Localização e acesso', paragrafos: [(x.km ? Mn + ' fica a cerca de ' + num(x.km) + ' km da capital Macapá (distância em linha reta entre os centros dos municípios)' : Mn + ' é a capital do estado') + (ac.length ? '; acesso a partir de Macapá por via ' + ac.map((m) => MODN[m] || m).join(' e ') + ' (referência geral).' : '.')] },
+          { titulo: 'Escolas estaduais por tipologia (Lei nº 2.257/2017, alunos do Censo ' + x.ul + ')', cab: ['Tipologia', 'Faixa', 'Escolas', 'Alunos'], linhas: Object.keys(TP).map((t) => ['Tipologia ' + t, A.TIPD[t], num(TP[t].length), num(soma(TP[t], (e) => +e.m_total || 0))]).concat([['Total', '', num(x.n), num(x.al)]]), nums: [2, 3], tot: true },
+          { titulo: 'Perfil e localização das escolas', cab: ['Grupo', 'Escolas'], linhas: Object.entries(x.perf).sort((a, b) => b[1] - a[1]).map(([k, n]) => [k, num(n)]).concat([['Zona urbana', num(x.n - x.rural)], ['Zona rural', num(x.rural)]]), nums: [1] },
+          { titulo: 'Alunos (Censo ' + x.ul + ')', cab: ['Etapa', 'Alunos'], linhas: et.map(([k, n]) => [k, num(n)]).concat([['Em tempo integral', num(x.int)], ['Total de alunos', num(x.al)]]), nums: [1], tot: true },
+          { titulo: 'PROEM 2026', cab: ['Ação', 'Valor programado'], linhas: Object.entries(x.pc).sort((a, b) => b[1] - a[1]).map(([k, n]) => [k, brl(n)]).concat([['Total programado para as escolas', brl(x.pv)]]), nums: [1], tot: true },
+          ...(x.g ? [{ titulo: 'GTAE – habilitação 2026', cab: ['Indicador', 'Valor'], linhas: [['Escolas habilitadas (com ou sem ressalva)', num(x.hab) + ' de ' + num(x.GE.length) + ' (' + pct(ph) + ')'], ['Não apresentaram documentos', num(x.nap)], ['Não habilitadas', num(x.nhab)], ['Processos de ações integradas', num(x.GD.length)], ['Valor dos processos', brl(x.gdv)]], nums: [1] }] : []),
+          { titulo: 'Transporte escolar (' + (x.tl ? x.tl.nome.toLowerCase() : 'último mês') + ')', cab: ['Indicador', 'Quantidade'], linhas: [['Transportes', num(x.tTer + x.tFlu)], ['Terrestres', num(x.tTer)], ['Fluviais', num(x.tFlu) + (x.tTer + x.tFlu ? ' (' + pct(x.tFlu / (x.tTer + x.tFlu)) + ')' : '')], ['Escolas atendidas', num(TE.length || x.tEsc)]], nums: [1] },
+          ...(TE.length ? [{ titulo: 'Escolas atendidas pelo transporte escolar', cab: ['Escola', 'Terrestres', 'Fluviais'], linhas: TE.slice().sort((a, b) => (b[2] + b[3]) - (a[2] + a[3])).map((r) => [r[1], num(r[2]), num(r[3])]), nums: [1, 2] }] : []),
+          ...(window.PM_LOC && window.PM_LOC.mun(Mn) ? [{ titulo: 'Locação de imóveis (' + num(window.PM_LOC.mun(Mn).length) + ' contratos)', cab: ['Escola', 'Contrato', 'Aditivo', 'Valor mensal', 'Valor do contrato'], linhas: window.PM_LOC.mun(Mn).length ? window.PM_LOC.mun(Mn).map((l) => [l.escola, l.contrato || 's/ nº', l.apost ? l.apost + 'º' : '—', brl(l.mensal), brl(l.total)]).concat([['Total', '', '', brl(soma(window.PM_LOC.mun(Mn), (l) => l.mensal)), brl(soma(window.PM_LOC.mun(Mn), (l) => l.total))]]) : [['Nenhuma escola do município na aba de locação.', '', '', '', '']], nums: [3, 4], tot: !!window.PM_LOC.mun(Mn).length }] : []),
+          { titulo: 'FNDE · PDDE', cab: ['Indicador', 'Valor'], linhas: [['Escolas no PDDE Info', num(x.FN.length)], ['Com pendência de prestação de contas', num(x.pend)], ['Com mandato da UEx vencido', num(x.venc)], ['Saldo em conta', brl(x.saldo)]], nums: [1] },
+          { titulo: 'Relação das escolas por tipologia', cab: ['Nº', 'Tipologia', 'Escola', 'Alunos', 'Perfil', 'Zona'], linhas: rel, nums: [0, 3] }
+        ];
+        return { titulo: 'Visão geral do município – ' + Mn, sub: 'Rede estadual de ensino em ' + Mn + '. Fontes: Censo Escolar ' + x.ul + ', cronograma do PROEM 2026, planilha do GTAE, folha do transporte escolar e FNDE/PDDE Info.',
+          kpis: [['Escolas', num(x.n), num(x.rural) + ' na zona rural'], ['Alunos', num(x.al), num(x.int) + ' em tempo integral'], ['Distância de Macapá', x.km ? 'cerca de ' + num(x.km) + ' km' : 'capital', ac.map((m) => MODN[m] || m).join(' + ')], ['PROEM 2026', brl(x.pv), ''], ['Habilitadas no GTAE', x.g ? num(x.hab) + ' de ' + num(x.GE.length) : '—', x.g ? pct(ph) : ''], ['Transportes', num(x.tTer + x.tFlu), num(x.tFlu) + ' fluviais']],
+          cab: ['Checklist do município', 'Situação', 'Valor'], linhas: ck.map(([ok, l, val]) => [l, ok ? 'Em dia' : 'Atenção', val]), nums: [], secoes };
+      } },
     { id: 'proem-acao', g: 'PROEM', nome: 'Escolas por ação do PROEM (mensal)', desc: 'Relação das escolas que recebem uma ação do cronograma do PROEM (conectividade, manutenção de piscina, quadra, laboratório, alimentação…), no mês escolhido ou no ano inteiro, com o valor de cada escola. Marque mais de uma ação para juntar no mesmo PDF.', f: ['proem', 'esc'],
       campos: (D) => { const anos = uniq(D.proem.map((x) => x.ano)), ul = anos.slice(-1)[0], O = uniq(D.proem.filter((x) => x.ano === ul).map((x) => x.objeto)); return [{ m: 1, k: 'obj', l: 'Ação', o: O.map((o) => [o, o]), d: O.includes('CONECTIVIDADE') ? 'CONECTIVIDADE' : O[0] }, { k: 'ano', l: 'Ano', o: anos.map((a) => [a, a]), d: ul }, { k: 'mes', l: 'Mês', o: [['', 'Ano inteiro'], ...MESES.map((m, i) => [String(i), m])], d: String(Math.max(0, Math.min(11, new Date().getMonth()))) }, { k: 'mun', l: 'Município', o: opc('Todos os municípios', D.proem.map((x) => x.mun)) }, { k: 'ordem', l: 'Ordenar por', o: [['mun', 'Município e escola'], ['esc', 'Escola'], ['valor', 'Maior valor']] }]; },
       build: (D, F) => {
@@ -7729,7 +7768,7 @@ window.PS_GEO = [{"n":"Amap\u00e1","c":"1600105","p":[[[[-49.901,1.24],[-49.988,
   const pdf = async () => {
     const o = ultimo; if (!o) return; msg('Gerando o PDF…');
     try {
-      const r = await window.PM_LISTA_PDF({ titulo: o.titulo, sub: o.sub, kpis: o.kpis, cab: o.cab, linhas: o.linhas, colunas: colPdf(o.cab, o.nums, o.linhas), totais: o.tot, paisagem: $('paisagem').checked, arquivo: o.titulo,
+      const r = await window.PM_LISTA_PDF({ tema: o.tema || atual.tema, titulo: o.titulo, sub: o.sub, kpis: o.kpis, cab: o.cab, linhas: o.linhas, colunas: colPdf(o.cab, o.nums, o.linhas), totais: o.tot, paisagem: $('paisagem').checked, arquivo: o.titulo,
         secoes: (o.secoes || []).filter((s) => s.paragrafos || s.cab || s.itens).map((s) => ({ titulo: s.titulo, paragrafos: s.paragrafos, cab: s.cab, linhas: s.linhas, colunas: s.cab ? colPdf(s.cab, s.nums, s.linhas) : undefined, totais: s.tot, itens: s.itens })) });
       msg(r === 'salvo' ? 'PDF salvo.' : 'PDF pronto.', 'ok');
     } catch (e) { msg(window.PM_PDF_MSG ? window.PM_PDF_MSG(e) : 'Não foi possível gerar o PDF.', 'err'); }
@@ -7842,7 +7881,7 @@ window.PS_GEO = [{"n":"Amap\u00e1","c":"1600105","p":[[[[-49.901,1.24],[-49.988,
   const nf = new Intl.NumberFormat('pt-BR');
   const num = (v) => nf.format(Math.round(v || 0));
   const brl = (v) => 'R$ ' + (v || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  const curto = (v) => { const a = Math.abs(v || 0), s = v < 0 ? '−' : '', f = (x, d) => x.toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d }); return a >= 1e9 ? s + 'R$ ' + f(a / 1e9, 2) + ' bi' : a >= 1e6 ? s + 'R$ ' + f(a / 1e6, 1) + ' mi' : a >= 1e4 ? s + 'R$ ' + f(a / 1e3, 0) + ' mil' : s + brl(a); };
+  const curto = (v) => (v < 0 ? '−' : '') + 'R$ ' + Math.abs(+v || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const pct = (v, d = 0) => (isFinite(v) ? (v * 100).toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d }) + '%' : '—');
   const pp = (v) => Math.abs(Math.round(v * 100)) + (Math.abs(Math.round(v * 100)) === 1 ? ' ponto' : ' pontos');
   const soma = (a, f) => a.reduce((s, x) => s + (f(x) || 0), 0);
@@ -8036,7 +8075,7 @@ window.PS_GEO = [{"n":"Amap\u00e1","c":"1600105","p":[[[[-49.901,1.24],[-49.988,
 // ---------- Números curtos nos cartões (valor completo ao passar o mouse) e tabelas de detalhe encurtadas ----------
 (() => {
   const RX = /^R\$\s?(−|-)?\s?([\d.]+),(\d{2})$/;
-  const curto = (v) => { const a = Math.abs(v), f = (x, d) => x.toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d }); return (v < 0 ? '−' : '') + (a >= 1e9 ? 'R$ ' + f(a / 1e9, 2) + ' bi' : 'R$ ' + f(a / 1e6, a >= 1e8 ? 0 : 1) + ' mi'); };
+  const curto = (v) => (v < 0 ? '−' : '') + 'R$ ' + Math.abs(+v || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const SEL = '.pm-kpi strong, .eq-team .eq-big, .pm-big, .rx-fnde-k b';
   const encurta = () => document.querySelectorAll(SEL).forEach((e) => {
     if (e.children.length) return; const t = e.textContent.trim(), m = t.match(RX); if (!m) return;
@@ -8064,7 +8103,7 @@ window.PS_GEO = [{"n":"Amap\u00e1","c":"1600105","p":[[[[-49.901,1.24],[-49.988,
   const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
   const nf = new Intl.NumberFormat('pt-BR'), num = (v) => nf.format(Math.round(v || 0));
   const brl = (v) => 'R$ ' + (v || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  const curto = (v) => { const a = Math.abs(v || 0), s = v < 0 ? '−' : '', f = (x, d) => x.toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d }); return a >= 1e9 ? s + 'R$ ' + f(a / 1e9, 2) + ' bi' : a >= 1e6 ? s + 'R$ ' + f(a / 1e6, 1) + ' mi' : a >= 1e4 ? s + 'R$ ' + f(a / 1e3, 0) + ' mil' : s + brl(a); };
+  const curto = (v) => (v < 0 ? '−' : '') + 'R$ ' + Math.abs(+v || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const pct = (v, d = 0) => (isFinite(v) ? (v * 100).toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d }) + '%' : '—');
   const soma = (a, f) => a.reduce((s, x) => s + (f(x) || 0), 0);
   const MES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
@@ -8891,7 +8930,7 @@ window.PS_GEO = [{"n":"Amap\u00e1","c":"1600105","p":[[[[-49.901,1.24],[-49.988,
 (() => {
   const RE = /^([−-])?\s*R\$\s*([\d.]+),(\d{2})$/;
   const f = (n, d) => n.toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d });
-  const curto = (v) => v >= 1e9 ? 'R$ ' + f(v / 1e9, 2) + ' bi' : v >= 1e6 ? 'R$ ' + f(v / 1e6, v >= 1e8 ? 0 : 1) + ' mi' : 'R$ ' + f(v / 1e3, v >= 1e5 ? 0 : 1) + ' mil';
+  const curto = (v) => (v < 0 ? '−' : '') + 'R$ ' + Math.abs(+v || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const padroniza = () => {
     document.querySelectorAll('.pm-kpi strong, .ans-kpi strong').forEach((s) => {
       if (s.children.length) return;
@@ -9049,7 +9088,7 @@ window.PS_GEO = [{"n":"Amap\u00e1","c":"1600105","p":[[[[-49.901,1.24],[-49.988,
   const brl = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
   const p2 = (v) => (v * 100).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%';
   const f = (n, d) => n.toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d });
-  const curto = (v) => { const a = Math.abs(v); return a >= 1e9 ? f(v / 1e9, 2) + ' bi' : a >= 1e6 ? f(v / 1e6, a >= 1e8 ? 0 : 1) + ' mi' : a >= 1e3 ? f(v / 1e3, 0) + ' mil' : f(v, 0); };
+  const curto = (v) => (v < 0 ? '−' : '') + Math.abs(+v || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
   // ---------- pílulas do topo e mapa do menu ----------
@@ -9175,7 +9214,7 @@ window.PS_GEO = [{"n":"Amap\u00e1","c":"1600105","p":[[[[-49.901,1.24],[-49.988,
 // Números das equipes: valores grandes com centavos em forma curta (R$ 295 mi); o valor exato fica na dica
 (() => {
   const f = (n, d) => n.toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d });
-  const curto = (v) => v >= 1e9 ? 'R$ ' + f(v / 1e9, 2) + ' bi' : v >= 1e6 ? 'R$ ' + f(v / 1e6, v >= 1e8 ? 0 : 1) + ' mi' : 'R$ ' + f(v / 1e3, v >= 1e5 ? 0 : 1) + ' mil';
+  const curto = (v) => (v < 0 ? '−' : '') + 'R$ ' + Math.abs(+v || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const RE = /R\$\s*([\d.]+),(\d{2})/g;
   const curta = () => document.querySelectorAll('.eq-team .eq-big, .eq-team dd, #eq-assessor svg text').forEach((el) => {
     if (el.children.length) return;
@@ -9402,7 +9441,7 @@ window.PS_GEO = [{"n":"Amap\u00e1","c":"1600105","p":[[[[-49.901,1.24],[-49.988,
   @media (prefers-reduced-motion: reduce) { .tour *, .tour::after { animation: none !important; transition: none !important; } }
 </style>
 <div class="tour" id="pm-tour" hidden role="dialog" aria-label="Tour do município">
-  <div class="tr-top"><div class="tr-selo"><i></i>Tour do município · ADINS</div><select data-tr="mun" aria-label="Escolher município"></select><button class="tr-bt" data-tr="pausa" title="Pausar ou continuar">❚❚ Pausar</button><button class="tr-bt" data-tr="repete" title="Apresentar de novo">↻ Reapresentar</button><button class="tr-bt" data-tr="fechar" title="Fechar (Esc)">✕</button></div>
+  <div class="tr-top"><div class="tr-selo"><i></i>Tour do município · ADINS</div><select data-tr="mun" aria-label="Escolher município"></select><button class="tr-bt" data-tr="imprime" title="Relatório em PDF da visão geral do município">🖨 Imprimir</button><button class="tr-bt" data-tr="pausa" title="Pausar ou continuar">❚❚ Pausar</button><button class="tr-bt" data-tr="repete" title="Apresentar de novo">↻ Reapresentar</button><button class="tr-bt" data-tr="fechar" title="Fechar (Esc)">✕</button></div>
   <div class="tr-main"><div class="tr-mapa" data-tr="mapa"></div><div class="tr-janela"><div class="tr-jcab" data-tr="cab"></div><div class="tr-corpo" data-tr="palco"></div></div></div>
   <div class="tr-ticker"><span data-tr="ticker"></span></div>
 </div>
@@ -9415,7 +9454,7 @@ window.PS_GEO = [{"n":"Amap\u00e1","c":"1600105","p":[[[[-49.901,1.24],[-49.988,
   const nf = new Intl.NumberFormat('pt-BR'), num = (v) => nf.format(Math.round(v || 0));
   const brl = (v) => 'R$ ' + (v || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const f1 = (n, d) => n.toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d });
-  const curto = (v) => v >= 1e9 ? 'R$ ' + f1(v / 1e9, 2) + ' bi' : v >= 1e6 ? 'R$ ' + f1(v / 1e6, 1) + ' mi' : v >= 1e3 ? 'R$ ' + f1(v / 1e3, 0) + ' mil' : brl(v);
+  const curto = (v) => (v < 0 ? '−' : '') + 'R$ ' + Math.abs(+v || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const pct = (a, b) => (b ? f1(a / b * 100, 1) + '%' : '—');
   const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const COR = ['#3d9bff', '#9b6cff', '#26d07c', '#ff9b2f', '#34d6e8', '#ff5fa8', '#ffd24d'];
@@ -9472,6 +9511,8 @@ window.PS_GEO = [{"n":"Amap\u00e1","c":"1600105","p":[[[[-49.901,1.24],[-49.988,
     if (x.g) B.push(['GTAE – habilitação 2026', L('Escolas habilitadas (com ou sem ressalva)', x.hab + ' de ' + x.GE.length, 'dest') + '<div class="tr-medidor"><i style="--c:' + (ph >= .8 ? '#26d07c' : ph >= .5 ? '#ffb24d' : '#ff6b6b') + '" data-w="' + (ph * 100).toFixed(1) + '"></i></div>' + (x.nap ? al('ru', '⚠ ' + num(x.nap) + ' sem documentos') : al('ok', '✔ todas entregaram documentos')) + EXP('Não apresentaram documentos', x.nap, x.GE.filter((e) => window.PM_GTAE.PAR(e.parecer)[0] === 'Não apresentou').map((e) => [e.escola, 'analista: ' + e.analista])) + EXP('Não habilitadas', x.nhab, x.GE.filter((e) => window.PM_GTAE.PAR(e.parecer)[0] === 'Não habilitada').map((e) => [e.escola, 'analista: ' + e.analista])) + L('Processos de ações integradas', x.GD.length, 'sub') + L('Valor dos processos', x.gdv, 'sub', 'r'), '📋', '#1f8fd6']);
     B.push(['Transporte escolar', x.tTer + x.tFlu ? L('Transportes (' + x.tl.nome.toLowerCase() + ')', x.tTer + x.tFlu, 'dest') + L('Terrestres', x.tTer, 'sub') + L('Fluviais', x.tFlu, 'sub') + (() => { const TE = D.tr.escolas, Lt = TE ? TE.lista.filter((r) => nk(munNome(r[0])) === nk(x.M) || nk(r[0]).startsWith(nk(x.M))) : []; return Lt.length ? EXP('Escolas atendidas', Lt.length, Lt.slice().sort((a, b) => (b[2] + b[3]) - (a[2] + a[3])).map((r) => [r[1], num(r[2]) + ' terrestres · ' + num(r[3]) + ' fluviais'])) : L('Escolas atendidas', x.tEsc, 'sub'); })() + (x.tFlu ? al('at', '⛴ ' + pct(x.tFlu, x.tTer + x.tFlu) + ' por rio') : '') : L('Transporte escolar', 'sem registro na folha', 'dest'), '🚌', '#c2410c']);
     B.push(['FNDE · PDDE', L('Escolas no PDDE Info', x.FN.length, 'dest') + EXP('Com pendência de prestação de contas', x.pend, x.FN.filter((r) => r.pc === 'pend').map((r) => [r.escola || r.nome_fnde, 'saldo ' + curto(r.saldoTot || 0)])) + EXP('Com mandato da UEx vencido', x.venc, x.FN.filter((r) => r.cad === 'vencido').map((r) => [r.escola || r.nome_fnde, 'INEP ' + r.inep])) + L('Saldo em conta', x.saldo, 'sub', 'r') + (x.pend ? al('ru', '⚠ ' + num(x.pend) + ' pendências de prestação de contas') : al('ok', '✔ prestação de contas em dia')) + (x.venc ? al('ru', '⚠ ' + num(x.venc) + ' mandatos vencidos') : ''), '🏦', '#0e7490']);
+    const LM = window.PM_LOC && window.PM_LOC.pode() ? window.PM_LOC.mun(x.M) : null;
+    if (LM) B.push(['Locação de imóveis', L('Contratos de locação', LM.length, 'dest') + L('Escolas em prédio locado', new Set(LM.map((l) => l.escola)).size, 'sub') + L('Valor mensal somado', LM.reduce((t, l) => t + l.mensal, 0), 'sub', 'r') + (LM.length ? EXP('Ver os contratos', LM.length, LM.map((l) => [l.escola, (l.contrato || 's/ nº') + (l.apost ? ' · ' + l.apost + 'º ad.' : '') + ' · ' + curto(l.mensal) + '/mês'])) : '<p class="tr-nota">Nenhuma escola do município na aba de locação.</p>'), '🏠', '#a16207']);
     const it = [[x.n > 0, 'Rede estadual mapeada', num(x.n) + ' escolas'], [x.g && x.nap === 0, 'Todas com documentos no GTAE', x.g ? num(x.GE.length - x.nap) + ' de ' + num(x.GE.length) : '—'], [x.g && x.GE.length && x.hab / x.GE.length >= 0.8, 'Habilitação acima de 80%', x.g ? pct(x.hab, x.GE.length) : '—'], [x.pend === 0, 'PDDE sem pendências', num(x.pend) + ' pendentes'], [x.venc === 0, 'Mandatos da UEx em dia', num(x.venc) + ' vencidos'], [x.pv > 0, 'PROEM 2026 programado', curto(x.pv)], [x.tTer + x.tFlu > 0 || x.rural === 0, 'Transporte escolar ativo', num(x.tTer + x.tFlu) + ' transportes']];
     B.push(['Checklist do município', it.map(([ok, l, v]) => '<div class="tr-chk"><span class="' + (ok ? 'tr-ok' : 'tr-at') + '">' + (ok ? '✔' : '!') + '</span><span>' + esc(l) + '</span><b>' + esc(v) + '</b></div>').join(''), '✅', '#15803d']);
     return B;
@@ -9507,11 +9548,15 @@ window.PS_GEO = [{"n":"Amap\u00e1","c":"1600105","p":[[[[-49.901,1.24],[-49.988,
   let parado = false, hover = false;
   const pausado = () => parado || hover || !!box.querySelector('.tr-exp[open]');
   const espera = (ms, fn) => { let r = ms; const tick = () => { if (!pausado()) r -= 250; if (r <= 0) fn(); else tms.push(setTimeout(tick, 250)); }; tms.push(setTimeout(tick, 250)); };
+  const ajusta = () => { const c = q('palco'); if (!c || !c.classList.contains('tr-grade')) return; let z = 1, g = 0; const set = () => { c.style.setProperty('--z', z); c.style.columnWidth = Math.round(215 * z) + 'px'; }; set(); while ((c.scrollWidth > c.clientWidth + 2 || c.scrollHeight > c.clientHeight + 2) && z > 0.6 && g++ < 14) { z = +(z - 0.04).toFixed(2); set(); } };
+  window.addEventListener('resize', () => { clearTimeout(ajusta.t); ajusta.t = setTimeout(ajusta, 200); });
   const apresenta = () => {
     tms.forEach(clearTimeout); tms = [];
     const B = blocos(atual), corpo = q('palco');
     q('cab').innerHTML = '<b>Visão geral · ' + esc(atual.M) + (seq >= 0 ? '<span class="tr-seq">' + (seq + 1) + ' de ' + LISTA.length + '</span>' : '') + '</b><span>Os quadros vão se somando · passe o mouse para pausar · clique nas linhas com ▸ para ver as escolas</span>';
     corpo.classList.add('tr-grade'); corpo.innerHTML = B.map(([h, c, ic, cor], i) => '<section class="tr-bloco tr-b' + i + '"><h4><span class="ico" style="--ic:' + (cor || '#1f5fd6') + '">' + (ic || '•') + '</span>' + esc(h) + '</h4>' + c + '</section>').join('') + '<p class="tr-nota" data-tr="fim">Carregando<span class="tr-carrega"></span></p>';
+    corpo.querySelectorAll('.tr-bloco').forEach((bl) => { if (/GTAE|Locação|Localização|Checklist/.test(bl.querySelector('h4').textContent)) return; const R = [...bl.querySelectorAll('.tr-linha.sub')].filter((r) => r.querySelector('b[data-conta]') && r.querySelector('b').dataset.fmt !== 'r' || bl.querySelector('h4').textContent.includes('PROEM')).map((r) => ({ r, n: +((r.querySelector('b[data-conta]') || { dataset: {} }).dataset.conta || 0) })); if (R.length < 2) return; const mx = Math.max(...R.map((o) => o.n)) || 1, ic = bl.querySelector('.ico'), cor = (ic && ic.style.getPropertyValue('--ic')) || '#3d9bff'; R.forEach((o) => { const d = o.r.querySelector('.tr-bola'); o.r.classList.add('tr-barra'); o.r.style.setProperty('--bw', (o.n / mx * 100).toFixed(1) + '%'); o.r.style.setProperty('--bc', d ? d.style.background : cor); }); });
+    ajusta();
     corpo.scrollTop = 0;
     const S = [...corpo.querySelectorAll('.tr-bloco')];
     const mostra = (j) => { const s = S[j]; s.classList.add('vis'); conta(s); setTimeout(() => s.querySelectorAll('[data-w]').forEach((y) => { y.style.width = y.dataset.w + '%'; }), 120);
@@ -9530,6 +9575,7 @@ window.PS_GEO = [{"n":"Amap\u00e1","c":"1600105","p":[[[[-49.901,1.24],[-49.988,
   };
   const fecha = () => { tms.forEach(clearTimeout); box.hidden = true; document.documentElement.style.overflow = ''; };
   q('fechar').addEventListener('click', fecha); q('repete').addEventListener('click', () => apresenta());
+  q('imprime').addEventListener('click', () => { const M = atual && atual.M; fecha(); const b2 = document.querySelector('.eq-btn[data-eq="relatorios"]'); if (b2 && !b2.hidden) b2.click(); setTimeout(() => window.PM_RL_ABRIR && window.PM_RL_ABRIR('mun-tour', { mun: M }), 450); });
   q('pausa').addEventListener('click', () => { parado = !parado; q('pausa').textContent = parado ? '▶ Continuar' : '❚❚ Pausar'; box.classList.toggle('tr-parado', parado); });
   const jan = box.querySelector('.tr-janela'); jan.addEventListener('mouseenter', () => { hover = true; jan.classList.add('tr-hover'); }); jan.addEventListener('mouseleave', () => { hover = false; jan.classList.remove('tr-hover'); });
   q('mun').addEventListener('change', () => { auto = false; abre(q('mun').value); });
@@ -9573,6 +9619,12 @@ window.PS_GEO = [{"n":"Amap\u00e1","c":"1600105","p":[[[[-49.901,1.24],[-49.988,
   .tr-grade .tr-chk { font-size: 11.5px; padding: 2.5px 0; grid-template-columns: 18px 1fr auto; gap: 6px; }
   .tr-grade [data-tr="fim"] { column-span: all; margin: 2px 2px 0; }
   .tr-janela.tr-hover::after, .tr-parado .tr-janela::after { top: 10px; right: 12px; }
+  .tr-grade .tr-linha.tr-barra { position: relative; z-index: 0; }
+  .tr-grade .tr-linha.tr-barra::before { content: ''; position: absolute; z-index: -1; left: 2px; top: 1px; bottom: 1px; width: 0; border-radius: 4px; background: linear-gradient(90deg, color-mix(in srgb, var(--bc) 60%, transparent), color-mix(in srgb, var(--bc) 20%, transparent)); transition: width 1s cubic-bezier(.2,.8,.2,1) .2s; }
+  .tr-grade .tr-bloco.vis .tr-linha.tr-barra::before { width: calc(var(--bw) * .8); }
+  .tr-ticker { display: none !important; }
+  .tr-grade .tr-bloco { zoom: var(--z, 1); }
+  .tr-corpo.tr-grade { overflow: auto; }
   @media (max-width: 860px) { .tr-corpo.tr-grade { column-width: 200px; } }
 </style>
 <style id="pm-interativo-css">
@@ -9589,6 +9641,10 @@ window.PS_GEO = [{"n":"Amap\u00e1","c":"1600105","p":[[[[-49.901,1.24],[-49.988,
   .ia-gaveta header h3 { margin: 4px 36px 4px 0; font-size: 19px; line-height: 1.25; color: #fff; }
   .ia-gaveta header p { margin: 0; font-size: 13px; color: #b7c9e6; }
   .ia-x { position: absolute; top: 14px; right: 14px; width: 32px; height: 32px; border-radius: 10px; border: 1px solid rgba(120,185,255,.35); background: rgba(255,255,255,.06); color: #fff; font-size: 16px; cursor: pointer; }
+  .ia-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: -4px 40px 10px 0; }
+  .ia-nav .ia-bt { padding: 5px 10px; font-size: 12.5px; }
+  .ia-nav span { display: inline-flex; align-items: center; gap: 6px; } .ia-nav em { font-style: normal; font-size: 12px; color: #9fb6da; white-space: nowrap; }
+  .ia-nav .ia-bt[disabled] { opacity: .35; cursor: default; }
   .ia-sec { padding: 14px 20px; border-bottom: 1px solid rgba(120,185,255,.12); }
   .ia-sec h4 { margin: 0 0 8px; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: #ffd27a; }
   .ia-kv { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; font-size: 14px; }
@@ -9673,6 +9729,8 @@ window.PS_GEO = [{"n":"Amap\u00e1","c":"1600105","p":[[[[-49.901,1.24],[-49.988,
   .ia-barras i { display: flex; flex-direction: column; justify-content: flex-end; overflow: visible; }
   .ia-barras i s { display: block; width: 100%; background: linear-gradient(180deg, #ffb24d, #e07a1e); border-radius: 4px 4px 0 0; text-decoration: none; }
   .ia-big b { font-size: 19px; }
+  .ia-loc { font-style: normal; font-size: 10.5px; margin-left: 6px; padding: 1px 6px; border-radius: 99px; background: rgba(255,178,77,.18); border: 1px solid rgba(255,178,77,.55); color: #ffd9a0; white-space: nowrap; }
+  .ia-hr { border: 0; border-top: 1px dashed rgba(120,185,255,.25); margin: 8px 0; }
   /* cobrança */
   .ia-modal textarea { width: 100%; min-height: 340px; font-size: 14px; line-height: 1.5; box-sizing: border-box; }
   .ex-oficio { margin-left: 6px; }
@@ -9719,7 +9777,7 @@ window.PS_GEO = [{"n":"Amap\u00e1","c":"1600105","p":[[[[-49.901,1.24],[-49.988,
   const spark = (vals) => { const mx = Math.max(1, ...vals); return '<div class="ia-spark">' + vals.map((v, i) => '<i data-m="' + MES[i][0].toUpperCase() + '" style="height:' + Math.max(2, v / mx * 100) + '%" title="' + MESN[i] + ': ' + curto(v) + '"></i>').join('') + '</div>'; };
 
   // ---------- 1. detalhe no clique: escola ----------
-  const detEscola = async (nome) => {
+  const detEscola = async (nome, de) => {
     const I = await prepara(); if (!I) return; const e = I.esc.get(nk(nome)); if (!e) return;
     const M = A().munNome(e.municipio), tp = A().tipo(e), k = nk(e.escola), g = window.PM_GTAE && window.PM_GTAE.G;
     const P = D.pr.filter((x) => x.ano === '2026' && nk(x.escola) === k), pv = P.reduce((t, x) => t + (+x.total || 0), 0);
@@ -9731,16 +9789,21 @@ window.PS_GEO = [{"n":"Amap\u00e1","c":"1600105","p":[[[[-49.901,1.24],[-49.988,
     if (pode('gtae') && g && g.esc) { const ge = g.esc.find((x) => nk(x.escola) === k); if (ge) { const st = window.PM_GTAE.PAR(ge.parecer)[0], pr = (g.dados || []).filter((x) => x.key === ge.key); const cl = /^Habilitada$/.test(st) ? 'ia-ok' : /^Habilitada/.test(st) ? 'ia-in' : st === 'Não habilitada' ? 'ia-ru' : 'ia-at'; S.push('<section class="ia-sec"><h4>GTAE</h4>' + kv([['Situação', '<span class="ia-tag ' + cl + '">' + esc(st) + '</span>'], ['Processos lançados', num(pr.length)], ['Valor dos processos', curto(pr.reduce((t, x) => t + (x.valor || 0), 0))]]) + '</section>'); } }
     const TE = D.tr && D.tr.escolas ? D.tr.escolas.lista.find((r) => nk(r[1]) === k) : null;
     if (pode('orcamento')) S.push('<section class="ia-sec"><h4>Transporte escolar (' + esc(D.tr.escolas ? D.tr.escolas.mes.toLowerCase() : '') + ')</h4>' + (TE ? kv([['Transportes', num(TE[2] + TE[3])], ['Terrestres', num(TE[2])], ['Fluviais', num(TE[3])]]) : '<p class="ia-nota">A escola não aparece na planilha de transporte do mês.</p>') + '</section>');
+    const LE = pode('orcamento') && window.PM_LOC ? window.PM_LOC.esc(e.escola) : null;
+    if (LE) S.push('<section class="ia-sec"><h4>Locação de imóvel</h4>' + (LE.length ? LE.map((l) => kv([['Contrato', esc(l.contrato || 's/ nº') + (l.apost ? ' · ' + l.apost + 'º aditivo' : '')], ['Valor mensal', curto(l.mensal)], ['Valor do contrato', curto(l.total)], l.clas && l.clas !== '—' ? ['Locador', l.clas === 'PF' ? 'pessoa física' : l.clas === 'PJ' ? 'pessoa jurídica' : esc(l.clas)] : null])).join('<hr class="ia-hr">') : '<p class="ia-nota">Nenhum contrato de locação encontrado para esta escola na planilha do Orçamento.</p>') + '</section>');
     const FN = pode('fnde') && D.fn ? Object.values(D.fn.escolas).find((r) => nk(r.escola) === k) : null;
     if (FN) S.push('<section class="ia-sec"><h4>FNDE / PDDE</h4>' + kv([['Prestação de contas', '<span class="ia-tag ' + (FN.pc === 'pend' ? 'ia-ru' : FN.pc === 'indisp' ? 'ia-in' : 'ia-ok') + '" title="' + esc(FN.pcTxt || '') + '">' + (FN.pc === 'pend' ? 'Pendente' : FN.pc === 'indisp' ? 'Sem informação' : 'Sem pendência') + '</span>'], ['Mandato da UEx', '<span class="ia-tag ' + (FN.cad === 'vencido' ? 'ia-at' : 'ia-ok') + '" title="' + esc(FN.cadTxt || '') + '">' + (FN.cad === 'vencido' ? 'Vencido' : 'Vigente') + '</span>'], ['Saldo em conta', curto(FN.saldoTot || 0)]]) + '</section>');
-    const g2 = janela('ia-gaveta', '<header><small>Escola · ' + esc(M) + '</small><h3>' + esc(e.escola) + '</h3><p>INEP ' + esc(e.cod_inep || '—') + '</p><button class="ia-x" aria-label="Fechar">✕</button></header>' + S.join('') +
+    const LM = de ? I.E.filter((x) => A().munNome(x.municipio) === de).sort((a, b) => (+b.m_total || 0) - (+a.m_total || 0)) : [], pos = LM.findIndex((x) => x.escola === e.escola);
+    const nav = de ? '<div class="ia-nav"><button class="ia-bt" data-ia="volta">← Escolas de ' + esc(de) + '</button><span><button class="ia-bt" data-ia="ant"' + (pos > 0 ? '' : ' disabled') + ' title="Escola anterior">‹</button><em>' + (pos + 1) + ' de ' + LM.length + '</em><button class="ia-bt" data-ia="prox"' + (pos < LM.length - 1 ? '' : ' disabled') + ' title="Próxima escola">›</button></span></div>' : '';
+    const g2 = janela('ia-gaveta', '<header>' + nav + '<small>Escola · ' + esc(M) + '</small><h3>' + esc(e.escola) + '</h3><p>INEP ' + esc(e.cod_inep || '—') + '</p><button class="ia-x" aria-label="Fechar">✕</button></header>' + S.join('') +
       '<div class="ia-acoes">' + (pode('relatorios') ? '<button class="ia-bt pri" data-ia="ficha">Ficha completa (PDF)</button>' : '') + '<button class="ia-bt" data-ia="mun">Ver o município</button><button class="ia-bt" data-ia="tour">▶ Tour de ' + esc(M) + '</button></div>');
     g2.querySelector('[data-ia="mun"]').onclick = () => detMun(M);
+    if (de) { g2.querySelector('[data-ia="volta"]').onclick = () => detMun(de, true); const an = g2.querySelector('[data-ia="ant"]'), px = g2.querySelector('[data-ia="prox"]'); an.onclick = () => pos > 0 && detEscola(LM[pos - 1].escola, de); px.onclick = () => pos < LM.length - 1 && detEscola(LM[pos + 1].escola, de); }
     g2.querySelector('[data-ia="tour"]').onclick = () => { fecharTudo(); window.PM_TOUR(M); };
     const f = g2.querySelector('[data-ia="ficha"]'); if (f) f.onclick = () => { fecharTudo(); if (A().aberto()) A().fecha(); vai('relatorios'); setTimeout(() => window.PM_RL_ABRIR && window.PM_RL_ABRIR('esc-ficha', { esc: e.escola }), 400); };
   };
   // ---------- 1. detalhe no clique: município ----------
-  const detMun = async (M0) => {
+  const detMun = async (M0, irLista) => {
     const I = await prepara(); if (!I) return; const M = A().munNome(M0), x = A().dados(M), ac = A().ACESSO[nk(M)] || [];
     const TP = { I: 0, II: 0, III: 0, IV: 0, V: 0 }; x.E.forEach((e) => { TP[A().tipo(e)]++; });
     const S = [];
@@ -9750,24 +9813,46 @@ window.PS_GEO = [{"n":"Amap\u00e1","c":"1600105","p":[[[[-49.901,1.24],[-49.988,
     if (pode('gtae') && x.g) S.push('<section class="ia-sec"><h4>GTAE</h4>' + kv([['Habilitadas', num(x.hab) + ' de ' + num(x.GE.length) + ' (' + pct(x.hab, x.GE.length) + ')'], ['Não apresentaram documentos', num(x.nap)], ['Não habilitadas', num(x.nhab)]]) + '</section>');
     if (pode('orcamento')) S.push('<section class="ia-sec"><h4>Transporte escolar</h4>' + kv([['Transportes', num(x.tTer + x.tFlu)], ['Terrestres · fluviais', num(x.tTer) + ' · ' + num(x.tFlu)], ['Escolas atendidas', num(x.tEsc)]]) + '</section>');
     if (pode('fnde')) S.push('<section class="ia-sec"><h4>FNDE / PDDE</h4>' + kv([['Pendência de prestação de contas', num(x.pend)], ['Mandato da UEx vencido', num(x.venc)]]) + '</section>');
+    const LM = pode('orcamento') && window.PM_LOC ? window.PM_LOC.mun(M) : null, locK = new Set((LM || []).map((l) => nk(l.escola)));
+    if (LM) S.push('<section class="ia-sec"><h4>Locação de imóveis</h4>' + kv([['Contratos de locação', num(LM.length)], ['Escolas em prédio locado', num(new Set(LM.map((l) => l.escola)).size)], ['Valor mensal somado', curto(LM.reduce((t, l) => t + l.mensal, 0))]]) + (LM.length ? '<ol class="tr-rel" style="margin:6px 0 0;max-height:200px">' + LM.map((l) => '<li><span class="ia-clic" data-ia-esc="' + esc(l.escola) + '">' + esc(l.escola) + '</span><em>' + esc(l.contrato || 's/ nº') + ' · ' + curto(l.mensal) + '/mês</em></li>').join('') + '</ol>' : '<p class="ia-nota">Nenhuma escola do município aparece na aba de locação.</p>') + '</section>');
     const lista = x.E.slice().sort((a, b) => (+b.m_total || 0) - (+a.m_total || 0));
-    S.push('<section class="ia-sec"><h4>Escolas (' + lista.length + ')</h4><ol class="tr-rel" style="margin:0;max-height:260px">' + lista.map((e) => '<li><span class="ia-clic" data-ia-esc="' + esc(e.escola) + '">' + esc(e.escola) + '</span><em>Tip. ' + A().tipo(e) + ' · ' + num(+e.m_total) + '</em></li>').join('') + '</ol></section>');
+    S.push('<section class="ia-sec" data-ia="lista"><h4>Escolas (' + lista.length + ') · clique para ver o resumo</h4><ol class="tr-rel" style="margin:0;max-height:260px">' + lista.map((e) => '<li><span class="ia-clic" data-ia-esc="' + esc(e.escola) + '">' + esc(e.escola) + (locK.has(nk(e.escola)) ? ' <i class="ia-loc" title="Funciona em prédio locado">🏠 locado</i>' : '') + '</span><em>Tip. ' + A().tipo(e) + ' · ' + num(+e.m_total) + '</em></li>').join('') + '</ol></section>');
     const g2 = janela('ia-gaveta', '<header><small>Município</small><h3>' + esc(M) + '</h3><p>Amapá · rede estadual de ensino</p><button class="ia-x" aria-label="Fechar">✕</button></header>' + S.join('') +
       '<div class="ia-acoes"><button class="ia-bt pri" data-ia="tour">▶ Tour</button><button class="ia-bt" data-ia="cmp">⇄ Comparar com outro</button><button class="ia-bt" data-ia="filtro">Filtrar o painel por ' + esc(M) + '</button></div>');
+    g2.dataset.mun = M; if (irLista) { const ls = g2.querySelector('[data-ia="lista"]'); if (ls) g2.scrollTop = ls.offsetTop - 90; }
     g2.querySelector('[data-ia="tour"]').onclick = () => { fecharTudo(); window.PM_TOUR(M); };
     g2.querySelector('[data-ia="cmp"]').onclick = () => comparar(M);
     g2.querySelector('[data-ia="filtro"]').onclick = () => { fecharTudo(); if (A().aberto()) A().fecha(); filtraMun(M); };
   };
   window.PM_DET = { escola: detEscola, mun: detMun };
+  // ---------- locação de imóveis (planilha do Orçamento, aba LOC_DE_IMOVEL; nunca a coluna do locador) ----------
+  let LOCX = null;
+  const lkE = (t) => nk(String(t || '').replace(/^\s*(E\.?\s*E\.?|ESC(OLA)?\.?\s*(IND(I|Í)GENA\.?\s*)?EST(ADUAL)?\.?(\s*IND(I|Í)GENA\.?)?)\s+/i, '')).replace(/^(ESCOLAESTADUAL|ESCEST|EE)/, '').replace(/^(PROFA|PROFO|PROF|DRA|DR)/, '');
+  const locIdx = () => {
+    const O = window.PM_ORC && window.PM_ORC.O; if (!O || !O.loc || !A() || !A().D) return null; if (LOCX && LOCX.n === O.loc.length) return LOCX;
+    const D0 = A().D, anos = [...new Set(D0.esc.map((e) => e.ano))].sort(), E = D0.esc.filter((e) => e.ano === anos[anos.length - 1]).map((e) => ({ e, k: lkE(e.escola) }));
+    const SW = new Set(['E', 'EE', 'ESC', 'ESCOLA', 'EST', 'ESTADUAL', 'IND', 'INDIGENA', 'PROF', 'PROFA', 'PROFO', 'PROFESSOR', 'PROFESSORA', 'DR', 'DRA', 'DE', 'DA', 'DO', 'DOS', 'DAS', 'A', 'O']);
+    const tk = (t) => String(t || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z0-9]+/g, ' ').trim().split(' ').filter((w) => w && !SW.has(w));
+    E.forEach((o) => { o.t = tk(o.e.escola); });
+    const igual = (a, b) => a === b || (a.length === 1 && b.startsWith(a)) || (b.length === 1 && a.startsWith(b)) || (a.length >= 4 && b.length >= 4 && (a.startsWith(b) || b.startsWith(a)));
+    const sim = (lt, et) => { if (!lt.length || !et.length) return 0; const u = lt.filter((w) => et.some((z) => igual(w, z))).length, v2 = et.filter((z) => lt.some((w) => igual(w, z))).length; return Math.min(u / lt.length, v2 / et.length); };
+    const L = O.loc.map((l) => { const x = lkE(l.inst); let m = x ? E.find((o) => o.k === x) || (x.length >= 8 ? E.find((o) => o.k.length >= 8 && (o.k.includes(x) || x.includes(o.k))) : null) : null;
+      if (!m && !/alojamento|almoxarifado|conselho|anexo|centro de atendimento/i.test(l.tipo + ' ' + l.inst)) { const lt = tk(l.inst); let best = null, bs = 0, seg = 0; E.forEach((o) => { const s2 = sim(lt, o.t); if (s2 > bs) { seg = bs; bs = s2; best = o; } else if (s2 > seg) seg = s2; }); if (best && bs >= 0.75 && bs - seg >= 0.15) m = best; }
+      const ult = l.meses.slice().reverse().find((y) => y > 0) || 0; return { ...l, escola: m ? m.e.escola : null, mun: m ? A().munNome(m.e.municipio) : null, mensal: ult }; });
+    const U = new Map(); L.forEach((l) => { const k = (l.escola || l.inst) + '|' + (l.contrato || l.n); const o = U.get(k); if (!o || (l.apost || 0) >= (o.apost || 0)) U.set(k, l); });
+    LOCX = { n: O.loc.length, L: [...U.values()] }; return LOCX;
+  };
+  window.PM_LOC = { esc: (nome) => { const X = locIdx(); return X ? X.L.filter((l) => l.escola && nk(l.escola) === nk(nome)) : null; }, mun: (M) => { const X = locIdx(); return X ? X.L.filter((l) => l.mun && nk(l.mun) === nk(M)) : null; }, todos: () => { const X = locIdx(); return X ? X.L : null; }, pode: () => pode('orcamento') };
+
   // clique em nomes de escolas e municípios em tabelas, listas e no mapa do tour
   const alvo = (t) => { if (!IDX || !t || t.closest('button, a, select, input, textarea, summary, label, .ia-res, .ia-cmp, .ia-gaveta header')) return null;
-    const c = t.closest('[data-ia-esc]'); if (c) return { esc: c.dataset.iaEsc };
+    const c = t.closest('[data-ia-esc]'); if (c) { const gv = c.closest('.ia-gaveta'); return { esc: c.dataset.iaEsc, de: gv && gv.dataset.mun }; }
     const ci = t.closest('circle[data-escola]'); if (ci) return { esc: ci.dataset.escola };
     const el = t.closest('td, li b, li span, .tr-rel li span'); if (!el || el.children.length > 1) return null; const k = nk(el.textContent);
     if (k.length > 6 && IDX.esc.has(k)) return { esc: IDX.esc.get(k).escola };
     if (el.tagName === 'TD' && IDX.munK.has(k)) return { mun: IDX.munK.get(k) }; return null; };
   document.addEventListener('mouseover', (ev) => { const a = alvo(ev.target); if (a) { const el = ev.target.closest('[data-ia-esc], td, li b, li span') || ev.target; if (el.classList) { el.classList.add('ia-clic'); el.title = el.title || 'Clique para ver o resumo'; } } });
-  document.addEventListener('click', (ev) => { const a = alvo(ev.target); if (!a) return; ev.preventDefault(); ev.stopPropagation(); if (a.esc) detEscola(a.esc); else detMun(a.mun); }, true);
+  document.addEventListener('click', (ev) => { const a = alvo(ev.target); if (!a) return; ev.preventDefault(); ev.stopPropagation(); if (a.esc) detEscola(a.esc, a.de); else detMun(a.mun); }, true);
 
   // ---------- 3. busca rápida (Ctrl+K) ----------
   const busca = async () => {
@@ -9805,6 +9890,7 @@ window.PS_GEO = [{"n":"Amap\u00e1","c":"1600105","p":[[[[-49.901,1.24],[-49.988,
       if (pode('gtae')) L.push(['g', 'GTAE'], ['Habilitadas (%)', X.GE.length ? X.hab / X.GE.length * 100 : 0, Y.GE.length ? Y.hab / Y.GE.length * 100 : 0, '%'], ['Não apresentaram documentos', X.nap, Y.nap], ['Não habilitadas', X.nhab, Y.nhab]);
       if (pode('orcamento')) L.push(['g', 'Transporte escolar'], ['Transportes terrestres', X.tTer, Y.tTer], ['Transportes fluviais', X.tFlu, Y.tFlu], ['Escolas atendidas', X.tEsc, Y.tEsc]);
       if (pode('fnde')) L.push(['g', 'FNDE / PDDE'], ['Pendência de prestação de contas', X.pend, Y.pend], ['Mandato da UEx vencido', X.venc, Y.venc]);
+      if (pode('orcamento') && window.PM_LOC && window.PM_LOC.mun(a)) { const la = window.PM_LOC.mun(a), lb = window.PM_LOC.mun(b); L.push(['g', 'Locação de imóveis'], ['Contratos de locação', la.length, lb.length], ['Valor mensal somado', la.reduce((t, l) => t + l.mensal, 0), lb.reduce((t, l) => t + l.mensal, 0), 'r']); }
       const fm = (v, f) => (f === 'r' ? curto(v) : f === '%' ? v.toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + '%' : num(v));
       const GR = []; L.forEach((r) => { if (r[0] === 'g') GR.push({ t: r[1], L: [] }); else GR[GR.length - 1].L.push(r); }); m.querySelector('[data-c="corpo"]').innerHTML = '<div class="ia-cmp-cab"><div class="nome a">' + esc(a) + '</div><div>×</div><div class="nome b">' + esc(b) + '</div></div><div class="ia-cmp-grade">' + GR.map((g) => '<section class="ia-cmp-g"><h5>' + esc(g.t) + '</h5><table class="ia-cmp"><tbody>' + g.L.map((r) => { const mx = Math.max(r[1], r[2], 1e-9); return '<tr><td class="v"><div class="lado a"><b>' + fm(r[1], r[3]) + '</b><i style="width:' + (r[1] / mx * 45) + '%"></i></div></td><td class="r">' + esc(r[0]) + '</td><td class="v"><div class="lado b"><b>' + fm(r[2], r[3]) + '</b><i style="width:' + (r[2] / mx * 45) + '%"></i></div></td></tr>'; }).join('') + '</tbody></table></section>').join('') + '</div><p class="ia-nota" style="padding:0 20px 18px">Mesmas fontes do tour: Censo Escolar, cronograma do PROEM 2026, planilha do GTAE, folha do transporte de ' + esc(D.tr.escolas ? D.tr.escolas.mes.toLowerCase() : 'último mês') + ' e PDDE Info. Clique no nome de um município para ver o resumo.</p>';
       m.querySelectorAll('.ia-cmp-cab .nome').forEach((n) => { n.style.cursor = 'pointer'; n.onclick = () => detMun(n.textContent); });
